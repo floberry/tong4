@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에너지 효율 마스터</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(240, 148, 251, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(75, 192, 200, 0.3) 0%, transparent 50%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -30px) scale(1.1); }
+            66% { transform: translate(-30px, 50px) scale(0.9); }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { 
+                opacity: 0.3; 
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.2);
+            }
+        }
+
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .game-container {
+            background: rgba(15, 20, 45, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 
+                0 0 60px rgba(120, 119, 198, 0.4),
+                0 0 100px rgba(240, 148, 251, 0.2),
+                inset 0 0 60px rgba(75, 192, 200, 0.1);
+            position: relative;
+            animation: slideIn 0.5s ease-out, glow 3s ease-in-out infinite;
+            border: 2px solid rgba(120, 119, 198, 0.3);
+            z-index: 10;
+        }
+
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 60px rgba(120, 119, 198, 0.4),
+                    0 0 100px rgba(240, 148, 251, 0.2),
+                    inset 0 0 60px rgba(75, 192, 200, 0.1);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 80px rgba(120, 119, 198, 0.6),
+                    0 0 120px rgba(240, 148, 251, 0.4),
+                    inset 0 0 80px rgba(75, 192, 200, 0.2);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .subtitle {
+            color: #a8b2d1;
+            font-size: 1.1em;
+        }
+
+        .title {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(79, 172, 254, 0.5);
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.2) 0%, rgba(240, 148, 251, 0.2) 100%);
+            border-radius: 15px;
+            border: 2px solid rgba(79, 172, 254, 0.4);
+            box-shadow: 0 0 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #a8b2d1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 5px;
+            background: linear-gradient(135deg, #4facfe 0%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+        }
+
+        .problem-box {
+            background: linear-gradient(135deg, rgba(75, 192, 200, 0.2) 0%, rgba(168, 237, 234, 0.2) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(75, 192, 200, 0.4);
+            box-shadow: 0 0 40px rgba(75, 192, 200, 0.2);
+        }
+
+        .problem-text {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #ccd6f6;
+            margin-bottom: 20px;
+        }
+
+        .highlight {
+            color: #64ffda;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-shadow: 0 0 20px rgba(100, 255, 218, 0.5);
+            animation: highlightPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(100, 255, 218, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(100, 255, 218, 0.8); }
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.5em;
+            border: 3px solid rgba(79, 172, 254, 0.6);
+            background: rgba(15, 20, 45, 0.6);
+            color: #64ffda;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 40px rgba(79, 172, 254, 0.5);
+            background: rgba(79, 172, 254, 0.3);
+            border-color: #4facfe;
+        }
+
+        .option-btn.selected {
+            background: rgba(79, 172, 254, 0.4);
+            border-color: #4facfe;
+            box-shadow: 0 0 30px rgba(79, 172, 254, 0.6);
+        }
+
+        .option-btn.correct {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .explanation {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #ffc107;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .explanation-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .explanation-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #533f03;
+        }
+
+        .music-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(79, 172, 254, 0.3);
+            border: 2px solid rgba(79, 172, 254, 0.6);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+            z-index: 100;
+        }
+
+        .music-toggle:hover {
+            transform: rotate(15deg) scale(1.1);
+            box-shadow: 0 0 30px rgba(79, 172, 254, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+            .title {
+                font-size: 1.8em;
+            }
+            .problem-text {
+                font-size: 1.1em;
+            }
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="game-container">
+        <button class="music-toggle" id="musicToggle">🔊</button>
+        
+        <div class="header">
+            <h1 class="title">⚡ 에너지 효율 마스터 ⚡</h1>
+            <p class="subtitle">통합과학 에너지 효율 계산 게임</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">정답 수</div>
+                <div class="score-value" id="correctCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">문제 수</div>
+                <div class="score-value" id="totalCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">정답률</div>
+                <div class="score-value" id="accuracy">0%</div>
+            </div>
+        </div>
+
+        <div class="problem-box">
+            <div class="problem-text" id="problemText">
+                어떤 조명에 매초 <span class="highlight" id="totalEnergy">60</span> J의 전기 에너지를 공급하였더니, 
+                <span class="highlight" id="lightEnergy">18</span> J의 빛에너지가 발생하고 
+                <span class="highlight" id="heatEnergy">42</span> J의 열에너지가 발생하였다. 
+                이 조명 기구의 에너지 효율은?
+            </div>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="controls">
+            <button class="btn btn-check" id="checkBtn">정답 확인</button>
+            <button class="btn btn-new" id="newBtn">새 문제</button>
+        </div>
+
+        <div class="explanation" id="explanation">
+            <div class="explanation-title">💡 풀이</div>
+            <div class="explanation-text" id="explanationText"></div>
+        </div>
+    </div>
+
+    <script>
+        let correctCount = 0;
+        let totalCount = 0;
+        let selectedAnswer = null;
+        let correctAnswer = null;
+        let currentProblem = {};
+        let musicPlaying = true;
+
+        // 배경음악 생성 (Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let oscillator = null;
+        let gainNode = null;
+
+        function playBackgroundMusic() {
+            if (oscillator) return;
+            
+            oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 440;
+            gainNode.gain.value = 0.05;
+            
+            oscillator.start();
+            
+            // 간단한 멜로디 패턴
+            const notes = [440, 494, 523, 587, 659, 587, 523, 494];
+            let index = 0;
+            
+            setInterval(() => {
+                if (musicPlaying) {
+                    oscillator.frequency.value = notes[index];
+                    index = (index + 1) % notes.length;
+                }
+            }, 500);
+        }
+
+        document.getElementById('musicToggle').addEventListener('click', () => {
+            musicPlaying = !musicPlaying;
+            const btn = document.getElementById('musicToggle');
+            if (musicPlaying) {
+                btn.textContent = '🔊';
+                gainNode.gain.value = 0.05;
+            } else {
+                btn.textContent = '🔇';
+                gainNode.gain.value = 0;
+            }
+        });
+
+        // 별 생성
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // 파티클 생성
+        function createParticles() {
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                
+                const colors = ['#4facfe', '#00f2fe', '#f093fb', '#64ffda'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.boxShadow = `0 0 10px ${particle.style.background}`;
+                
+                const duration = Math.random() * 10 + 10;
+                particle.style.animation = `float ${duration}s linear`;
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), duration * 1000);
+            }, 300);
+        }
+
+        function generateProblem() {
+            const totalEnergy = Math.floor(Math.random() * 50 + 40); // 40-90 J
+            const efficiency = [15, 25, 30, 40, 60][Math.floor(Math.random() * 5)];
+            const lightEnergy = Math.round(totalEnergy * efficiency / 100);
+            const heatEnergy = totalEnergy - lightEnergy;
+
+            currentProblem = {
+                totalEnergy,
+                lightEnergy,
+                heatEnergy,
+                efficiency
+            };
+
+            document.getElementById('totalEnergy').textContent = totalEnergy;
+            document.getElementById('lightEnergy').textContent = lightEnergy;
+            document.getElementById('heatEnergy').textContent = heatEnergy;
+
+            correctAnswer = efficiency;
+            selectedAnswer = null;
+
+            // 선택지 생성
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            const options = [15, 25, 30, 40, 60];
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option + ' %';
+                btn.addEventListener('click', () => selectOption(option, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function selectOption(value, btn) {
+            if (document.getElementById('checkBtn').disabled) return;
+            
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('selected');
+            });
+            btn.classList.add('selected');
+            selectedAnswer = value;
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === null) {
+                alert('답을 선택해주세요!');
+                return;
+            }
+
+            totalCount++;
+            const isCorrect = selectedAnswer === correctAnswer;
+            
+            if (isCorrect) {
+                correctCount++;
+            }
+
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                const value = parseInt(btn.textContent);
+                if (value === correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (value === selectedAnswer && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+                btn.style.pointerEvents = 'none';
+            });
+
+            updateScoreboard();
+
+            const explanationText = `
+                <strong>정답: ${correctAnswer}%</strong><br><br>
+                에너지 효율 = (유용한 에너지 / 공급한 에너지) × 100<br><br>
+                = (${currentProblem.lightEnergy} J / ${currentProblem.totalEnergy} J) × 100<br>
+                = ${correctAnswer}%<br><br>
+                ${isCorrect ? '🎉 정답입니다!' : '❌ 틀렸습니다. 다시 도전해보세요!'}
+            `;
+            
+            document.getElementById('explanationText').innerHTML = explanationText;
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('checkBtn').disabled = true;
+
+            // 효과음
+            playSound(isCorrect ? 'correct' : 'wrong');
+        }
+
+        function playSound(type) {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            if (type === 'correct') {
+                osc.frequency.value = 800;
+                gain.gain.value = 0.1;
+                osc.start();
+                osc.stop(audioContext.currentTime + 0.2);
+            } else {
+                osc.frequency.value = 200;
+                gain.gain.value = 0.1;
+                osc.start();
+                osc.stop(audioContext.currentTime + 0.3);
+            }
+        }
+
+        function updateScoreboard() {
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('totalCount').textContent = totalCount;
+            const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+        document.getElementById('newBtn').addEventListener('click', generateProblem);
+
+        // 초기화
+        createStars();
+        createParticles();
+        generateProblem();
+        
+        // 사용자 상호작용 후 음악 재생
+        document.addEventListener('click', () => {
+            if (!oscillator) {
+                playBackgroundMusic();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>

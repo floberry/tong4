@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에너지 전환 마법 퀴즈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #1a0033 0%, #4a148c 50%, #7b1fa2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .magic-circle {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            opacity: 0.25;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .circle-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid #e1bee7;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #ce93d8;
+            animation: rotate 20s linear infinite;
+        }
+        
+        .circle-middle {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            top: 7.5%;
+            left: 7.5%;
+            border: 3px solid #ba68c8;
+            border-radius: 50%;
+            animation: rotate 15s linear infinite reverse;
+        }
+        
+        .circle-inner {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            border: 2px solid #9c27b0;
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+        
+        .pentagram {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        
+        .pentagram::before {
+            content: '★';
+            position: absolute;
+            color: #e1bee7;
+            font-size: 200px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 20px #ce93d8;
+        }
+        
+        .runes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .rune {
+            position: absolute;
+            color: #e1bee7;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ce93d8;
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .rune:nth-child(1) { top: 2%; left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+        .rune:nth-child(2) { top: 20%; right: 8%; animation-delay: 0.25s; }
+        .rune:nth-child(3) { top: 50%; right: 2%; animation-delay: 0.5s; }
+        .rune:nth-child(4) { bottom: 20%; right: 8%; animation-delay: 0.75s; }
+        .rune:nth-child(5) { bottom: 2%; left: 50%; transform: translateX(-50%); animation-delay: 1s; }
+        .rune:nth-child(6) { bottom: 20%; left: 8%; animation-delay: 1.25s; }
+        .rune:nth-child(7) { top: 50%; left: 2%; animation-delay: 1.5s; }
+        .rune:nth-child(8) { top: 20%; left: 8%; animation-delay: 1.75s; }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(20, 0, 40, 0.85);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 50px rgba(156, 39, 176, 0.6), inset 0 0 30px rgba(156, 39, 176, 0.2);
+            border: 2px solid #9c27b0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: #e1bee7;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-shadow: 0 0 20px #ce93d8;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #ba68c8;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .question-box {
+            background: rgba(156, 39, 176, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #9c27b0;
+            box-shadow: 0 0 20px rgba(156, 39, 176, 0.3);
+        }
+        
+        .question-title {
+            font-weight: bold;
+            color: #e1bee7;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            background: rgba(186, 104, 200, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #9c27b0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e1bee7;
+            box-shadow: 0 0 10px rgba(156, 39, 176, 0.3);
+        }
+        
+        .option:hover {
+            background: rgba(186, 104, 200, 0.3);
+            border-color: #ce93d8;
+            transform: translateX(5px);
+            box-shadow: 0 0 20px rgba(206, 147, 216, 0.6);
+        }
+        
+        .option.selected {
+            background: rgba(186, 104, 200, 0.5);
+            border-color: #e1bee7;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(225, 190, 231, 0.8);
+        }
+        
+        .option-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #9c27b0;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(156, 39, 176, 0.8);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #9c27b0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(156, 39, 176, 0.5);
+        }
+        
+        .check-btn {
+            background: linear-gradient(135deg, #7b1fa2, #9c27b0);
+            color: white;
+        }
+        
+        .new-btn {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px rgba(206, 147, 216, 0.8);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        
+        .result.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border: 2px solid #4caf50;
+            color: #c8e6c9;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.6);
+        }
+        
+        .result.wrong {
+            background: rgba(244, 67, 54, 0.3);
+            border: 2px solid #f44336;
+            color: #ffcdd2;
+            box-shadow: 0 0 30px rgba(244, 67, 54, 0.6);
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .magic-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 20px currentColor;
+            animation: sparkle 2s ease-out forwards;
+        }
+        
+        @keyframes sparkle {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(4) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .light-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,215,0,0.6) 30%, rgba(255,255,255,0) 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        
+        .dark-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(75,0,130,0.8) 30%, rgba(0,0,0,0) 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        
+        @keyframes lightFlash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes darkFlash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.95; }
+        }
+        
+        .witch {
+            position: fixed;
+            width: 180px;
+            height: 180px;
+            right: -250px;
+            top: 25%;
+            font-size: 120px;
+            z-index: 10000;
+            filter: drop-shadow(0 0 20px rgba(156, 39, 176, 0.8));
+            animation: witchFly 2.5s ease-in-out forwards;
+        }
+        
+        @keyframes witchFly {
+            0% {
+                right: -250px;
+                transform: rotate(-30deg) scale(1);
+            }
+            40% {
+                right: 50%;
+                transform: rotate(0deg) translateX(50%) scale(1.3);
+            }
+            60% {
+                right: 50%;
+                transform: rotate(0deg) translateX(50%) scale(1.3);
+            }
+            100% {
+                right: 130%;
+                transform: rotate(30deg) scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="magic-circle">
+        <div class="circle-outer"></div>
+        <div class="circle-middle"></div>
+        <div class="circle-inner"></div>
+        <div class="pentagram"></div>
+        <div class="runes">
+            <div class="rune">☆</div>
+            <div class="rune">✦</div>
+            <div class="rune">✧</div>
+            <div class="rune">★</div>
+            <div class="rune">☆</div>
+            <div class="rune">✦</div>
+            <div class="rune">✧</div>
+            <div class="rune">★</div>
+        </div>
+    </div>
+    
+    <div class="light-flash" id="lightFlash"></div>
+    <div class="dark-flash" id="darkFlash"></div>
+    <div class="magic-effect" id="magicEffect"></div>
+    
+    <div class="container">
+        <h1>🔮 에너지 전환 마법서 🔮</h1>
+        <div class="subtitle">✨ 2022 개정 교육과정 통합과학2 ✨</div>
+        
+        <div class="question-box">
+            <div class="question-title" id="questionTitle"></div>
+            
+            <div class="options" id="options"></div>
+        </div>
+        
+        <div class="buttons">
+            <button class="check-btn" id="checkBtn" onclick="checkAnswer()">✨ 마법 확인</button>
+            <button class="new-btn" onclick="generateQuestion()">🔮 새로운 주문</button>
+        </div>
+        
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        let currentAnswer = null;
+        let selectedOption = null;
+        let currentExplanation = '';
+        
+        // 문제 유형들 (각각 완전히 다른 문제)
+        const questionTypes = [
+            {
+                question: '에너지의 전환과 효율적 이용에 대한 설명으로 옳은 것은?',
+                correct: '연료를 연소하여 발생한 열에너지를 역학적 일로 바꾸는 장치를 열기관이라 한다.',
+                wrong: [
+                    '열을 얻을 수 있는 능력을 열효율이라고 한다.',
+                    '나무를 태워 재만 남으면 에너지는 없어진 것이다.',
+                    '열기관은 전기 에너지를 역학적 일로 바꾸는 장치이다.',
+                    '에너지 전환 과정에서 에너지의 총량은 감소한다.'
+                ],
+                explanation: '열기관은 연료를 연소하여 발생한 열에너지를 역학적 일로 변환하는 장치입니다. 자동차 엔진, 증기 기관 등이 대표적인 예입니다.'
+            },
+            {
+                question: '열효율에 대한 설명으로 옳은 것은?',
+                correct: '열효율은 공급된 에너지 중 유용하게 사용된 에너지의 비율이다.',
+                wrong: [
+                    '열효율은 항상 100%이다.',
+                    '공급된 일에 대해 열의 비율을 열효율이라 한다.',
+                    '열효율이 높을수록 버려지는 에너지가 많다.',
+                    '열기관의 효율은 온도와 무관하다.'
+                ],
+                explanation: '열효율 = (유용하게 사용된 에너지 / 공급된 에너지) × 100% 입니다. 열기관의 열효율은 항상 100% 미만이며, 일부 에너지는 열 등의 형태로 손실됩니다.'
+            },
+            {
+                question: '에너지 보존 법칙에 대한 설명으로 옳은 것은?',
+                correct: '에너지는 전환 과정에서 사라지지 않고 다른 형태로 변환된다.',
+                wrong: [
+                    '에너지는 전환될 때마다 일부가 소멸한다.',
+                    '에너지는 한 가지 형태로만 존재할 수 있다.',
+                    '화학 에너지는 열에너지로만 전환 가능하다.',
+                    '전기 에너지는 다른 형태로 전환될 수 없다.'
+                ],
+                explanation: '에너지 보존 법칙에 따르면 에너지는 생성되거나 소멸되지 않고, 단지 한 형태에서 다른 형태로 전환될 뿐입니다.'
+            },
+            {
+                question: '다음 중 열기관의 열효율에 대한 설명으로 옳은 것은?',
+                correct: '열기관의 열효율은 100%가 될 수 없다.',
+                wrong: [
+                    '열기관의 열효율은 100%를 초과할 수 있다.',
+                    '모든 열기관의 열효율은 동일하다.',
+                    '열기관에서 공급된 열은 모두 일로 전환된다.',
+                    '열효율이 낮을수록 에너지 손실이 적다.'
+                ],
+                explanation: '열역학 제2법칙에 의해 열기관의 열효율은 절대 100%가 될 수 없습니다. 일부 에너지는 항상 주변으로 열의 형태로 손실됩니다.'
+            },
+            {
+                question: '전기 에너지의 전환에 대한 설명으로 옳은 것은?',
+                correct: '전기 에너지는 열, 빛, 운동 등 다양한 형태로 전환될 수 있다.',
+                wrong: [
+                    '전기 에너지는 열에너지로만 전환 가능하다.',
+                    '전기 에너지를 역학적 에너지로 전환할 수 없다.',
+                    '전기 에너지는 생성되거나 소멸될 수 있다.',
+                    '전기 에너지의 전환 효율은 항상 100%이다.'
+                ],
+                explanation: '전기 에너지는 전열기(열), 전구(빛), 선풍기(운동), 스피커(소리) 등 매우 다양한 형태로 전환될 수 있습니다.'
+            },
+            {
+                question: '화학 에너지의 전환에 대한 설명으로 옳은 것은?',
+                correct: '화학 에너지는 연소를 통해 열에너지와 빛에너지로 전환될 수 있다.',
+                wrong: [
+                    '화학 에너지는 절대 전기 에너지로 전환될 수 없다.',
+                    '화학 에너지는 오직 열에너지로만 전환된다.',
+                    '배터리는 화학 에너지를 운동 에너지로 직접 전환한다.',
+                    '화학 에너지는 다른 에너지로 전환 시 완전히 소멸한다.'
+                ],
+                explanation: '화학 에너지는 연소(열+빛), 배터리(전기), 소화(생체 에너지) 등 다양한 형태로 전환됩니다. 나무를 태우면 화학 에너지가 열과 빛으로 전환됩니다.'
+            },
+            {
+                question: '에너지 효율을 높이는 방법에 대한 설명으로 옳은 것은?',
+                correct: '단열을 잘하면 열 손실을 줄여 에너지 효율을 높일 수 있다.',
+                wrong: [
+                    '에너지 효율은 장치의 종류와 무관하다.',
+                    '마찰을 증가시키면 에너지 효율이 높아진다.',
+                    '에너지 효율은 인간의 노력으로 개선할 수 없다.',
+                    '열 손실이 많을수록 에너지 효율이 높다.'
+                ],
+                explanation: '단열재 사용, 마찰 감소, 효율적인 설계 등을 통해 에너지 손실을 최소화하면 에너지 효율을 높일 수 있습니다.'
+            },
+            {
+                question: '역학적 에너지에 대한 설명으로 옳은 것은?',
+                correct: '역학적 에너지는 운동 에너지와 위치 에너지의 합이다.',
+                wrong: [
+                    '역학적 에너지는 열에너지만을 의미한다.',
+                    '역학적 에너지는 전기 에너지로 전환될 수 없다.',
+                    '낙하하는 물체의 역학적 에너지는 계속 증가한다.',
+                    '역학적 에너지는 보존되지 않는다.'
+                ],
+                explanation: '역학적 에너지 = 운동 에너지 + 위치 에너지입니다. 마찰이 없는 이상적인 경우 역학적 에너지는 보존됩니다.'
+            }
+        ];
+        
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        function generateQuestion() {
+            selectedOption = null;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('checkBtn').disabled = false;
+            
+            // 랜덤하게 문제 유형 선택
+            const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+            
+            // 문제 제목 표시
+            document.getElementById('questionTitle').textContent = questionType.question;
+            
+            // 정답과 오답 섞기
+            const allStatements = [questionType.correct, ...questionType.wrong];
+            const shuffledStatements = shuffleArray(allStatements);
+            
+            // 정답이 몇 번인지 찾기
+            currentAnswer = shuffledStatements.indexOf(questionType.correct) + 1;
+            currentExplanation = questionType.explanation;
+            
+            // 화면에 표시
+            const numbers = ['①', '②', '③', '④', '⑤'];
+            const optionsHtml = shuffledStatements.map((statement, idx) => 
+                `<div class="option" onclick="selectOption(${idx + 1})" id="opt${idx + 1}">
+                    <span class="option-number">${numbers[idx]}</span>
+                    ${statement}
+                </div>`
+            ).join('');
+            
+            document.getElementById('options').innerHTML = optionsHtml;
+        }
+        
+        function selectOption(num) {
+            if (document.getElementById('result').style.display !== 'none') return;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.getElementById('opt' + num).classList.add('selected');
+            selectedOption = num;
+        }
+        
+        function createSparkles(isCorrect) {
+            const effect = document.getElementById('magicEffect');
+            effect.style.display = 'block';
+            effect.innerHTML = '';
+            
+            const colors = isCorrect ? 
+                ['#ffd700', '#ffeb3b', '#fff59d', '#ffffff', '#ffe082'] : 
+                ['#9c27b0', '#7b1fa2', '#4a148c', '#ce93d8', '#ba68c8'];
+            
+            for (let i = 0; i < 80; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                sparkle.style.animationDelay = Math.random() * 0.8 + 's';
+                sparkle.style.width = (10 + Math.random() * 10) + 'px';
+                sparkle.style.height = sparkle.style.width;
+                effect.appendChild(sparkle);
+            }
+            
+            setTimeout(() => {
+                effect.style.display = 'none';
+            }, 2500);
+        }
+        
+        function showWitch() {
+            const witch = document.createElement('div');
+            witch.className = 'witch';
+            witch.textContent = '🧙‍♀️';
+            document.body.appendChild(witch);
+            
+            setTimeout(() => {
+                witch.remove();
+            }, 2500);
+        }
+        
+        function checkAnswer() {
+            if (selectedOption === null) {
+                alert('🔮 주문을 선택해주세요! ✨');
+                return;
+            }
+            
+            document.getElementById('checkBtn').disabled = true;
+            const resultDiv = document.getElementById('result');
+            const numbers = ['①', '②', '③', '④', '⑤'];
+            
+            if (selectedOption === currentAnswer) {
+                resultDiv.className = 'result correct';
+                resultDiv.innerHTML = `
+                    <div class="result-title">✨✨✨ 완벽한 마법입니다! ✨✨✨</div>
+                    <div><strong>📜 마법서의 해설:</strong><br><br>
+                    <strong>${numbers[currentAnswer-1]}번</strong>이 올바른 주문입니다!<br><br>
+                    ${currentExplanation}<br><br>
+                    ✨ 에너지는 절대 사라지지 않고 다른 형태로 전환될 뿐입니다. 이것이 바로 <strong>에너지 보존의 법칙</strong>입니다!</div>
+                `;
+                
+                const flash = document.getElementById('lightFlash');
+                flash.style.animation = 'lightFlash 1.5s ease-in-out 3';
+                setTimeout(() => flash.style.animation = '', 4500);
+                
+                createSparkles(true);
+            } else {
+                resultDiv.className = 'result wrong';
+                resultDiv.innerHTML = `
+                    <div class="result-title">💀 어둠의 마법에 걸렸습니다... 💀</div>
+                    <div><strong>🔮 올바른 주문:</strong> <strong>${numbers[currentAnswer-1]}번</strong><br><br>
+                    <strong>📜 마법서의 해설:</strong><br><br>
+                    ${currentExplanation}<br><br>
+                    ✨ 다시 도전하여 완벽한 마법사가 되어보세요!</div>
+                `;
+                
+                const flash = document.getElementById('darkFlash');
+                flash.style.animation = 'darkFlash 1.5s ease-in-out 3';
+                setTimeout(() => flash.style.animation = '', 4500);
+                
+                createSparkles(false);
+                showWitch();
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+        
+        window.onload = generateQuestion;
+    </script>
+</body>
+</html>

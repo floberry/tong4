@@ -3,571 +3,646 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 시뮬레이션</title>
+    <title>범인을 찾아라!</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
+        
         body {
-            font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Nanum Gothic', Arial, sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><filter id="blur"><feGaussianBlur stdDeviation="3"/></filter></defs><rect fill="%23433622" width="1200" height="800"/><rect fill="%23574530" x="0" y="0" width="1200" height="150"/><ellipse cx="600" cy="400" rx="300" ry="200" fill="%23665544" opacity="0.3" filter="url(%23blur)"/><rect fill="%23554433" x="100" y="300" width="200" height="150" opacity="0.4" filter="url(%23blur)"/><rect fill="%23776655" x="800" y="250" width="300" height="200" opacity="0.3" filter="url(%23blur)"/><circle cx="300" cy="600" r="80" fill="%23887766" opacity="0.2" filter="url(%23blur)"/><rect fill="%23998877" x="500" y="500" width="250" height="180" opacity="0.25" filter="url(%23blur)"/></svg>');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             min-height: 100vh;
-            padding: 10px;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px 0;
-        }
-
-        .header {
-            background: white;
-            padding: 15px;
-            border-radius: 10px 10px 0 0;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        .header h1 {
-            font-size: 20px;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .mode-selector {
             display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .mode-btn {
-            flex: 1;
+            justify-content: center;
+            align-items: center;
             padding: 10px;
-            border: 2px solid #667eea;
-            background: white;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
         }
-
-        .mode-btn.active {
-            background: #667eea;
-            color: white;
-        }
-
-        .match-section {
-            display: none;
-            margin-top: 10px;
-            padding: 10px;
-            background: #f0f0f0;
-            border-radius: 5px;
-        }
-
-        .match-section.active {
-            display: block;
-        }
-
-        .match-btn {
+        
+        .container {
             width: 100%;
-            padding: 12px;
-            background: #ff6b6b;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        /* 인트로 화면 */
+        .intro-screen {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="%23222" width="800" height="600"/><path fill="%23333" d="M0 0h800v50H0z"/><path fill="%23444" d="M0 100h800v30H0z"/><circle fill="%23555" cx="400" cy="300" r="100" opacity="0.3"/></svg>');
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+        }
+        
+        .intro-title {
+            font-family: 'Gothic A1', serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            margin: 20px 0;
+            position: relative;
+            text-align: center;
+        }
+        
+        .emoji-deco {
+            font-size: 60px;
+            position: absolute;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .emoji-left {
+            left: -80px;
+            top: -10px;
+        }
+        
+        .emoji-right {
+            right: -80px;
+            top: -10px;
+            animation-delay: 1.5s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .start-button {
+            margin-top: 40px;
+            padding: 15px 50px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 5px;
-            font-size: 16px;
+            border-radius: 50px;
             cursor: pointer;
-            margin-top: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
         }
-
-        .match-status {
-            text-align: center;
-            padding: 10px;
-            color: #666;
+        
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 25px rgba(0,0,0,0.4);
         }
-
-        .paper {
-            background: #e8e8e8;
+        
+        /* 게임 화면 */
+        .game-screen {
+            display: none;
             padding: 20px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-            position: relative;
         }
-
-        .paper::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: repeating-linear-gradient(90deg, #333 0px, #333 20px, transparent 20px, transparent 40px);
-        }
-
-        .score-board {
+        
+        .header {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 15px;
-            padding: 10px;
-            background: white;
-            border-radius: 5px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #3d2f1f 0%, #5a4632 100%);
+            border-radius: 15px;
+            color: #f5e6d3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
-
-        .score-item {
-            text-align: center;
-        }
-
-        .score-label {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .score-value {
+        
+        .stage-info {
             font-size: 20px;
             font-weight: bold;
-            color: #667eea;
         }
-
-        .opponent-score {
-            display: none;
+        
+        .hearts {
+            font-size: 24px;
         }
-
-        .opponent-score.active {
-            display: block;
-        }
-
-        .question-box {
-            background: white;
-            padding: 20px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .question-number {
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-
-        .question-text {
-            line-height: 1.8;
-            color: #333;
-            margin-bottom: 15px;
-        }
-
-        .data-box {
-            background: #f5f5f5;
-            border: 2px solid #ddd;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 5px;
-        }
-
-        .data-item {
-            margin: 8px 0;
-            font-size: 15px;
-        }
-
-        .choices {
-            list-style: none;
-        }
-
-        .choice {
-            background: white;
-            border: 2px solid #ddd;
-            padding: 12px 15px;
-            margin: 8px 0;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-        }
-
-        .choice:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
-        }
-
-        .choice.selected {
-            border-color: #667eea;
-            background: #e8eaff;
-        }
-
-        .choice.correct {
-            border-color: #51cf66;
-            background: #d3f9d8;
-        }
-
-        .choice.wrong {
-            border-color: #ff6b6b;
-            background: #ffe0e0;
-        }
-
-        .choice.disabled {
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .explanation {
-            display: none;
+        
+        .hint-box {
             background: #fff3cd;
             border: 2px solid #ffc107;
+            border-radius: 15px;
             padding: 15px;
-            margin-top: 15px;
-            border-radius: 5px;
-            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: center;
         }
-
-        .explanation.show {
-            display: block;
-        }
-
-        .explanation-title {
+        
+        .hint-title {
+            font-size: 18px;
             font-weight: bold;
             color: #856404;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
-
-        .new-problem-btn {
-            width: 100%;
-            padding: 15px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 0 0 10px 10px;
+        
+        .problem-box {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .problem-text {
             font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .highlight {
             font-weight: bold;
+            color: #667eea;
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
             transition: all 0.3s;
         }
-
-        .new-problem-btn:hover {
-            background: #5568d3;
+        
+        .btn-check {
+            background: linear-gradient(135deg, #4a3728 0%, #6b4f3a 100%);
+            color: #f5e6d3;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
         }
-
-        .confetti {
+        
+        .btn-new {
+            background: linear-gradient(135deg, #5d4435 0%, #7a5c47 100%);
+            color: #f5e6d3;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result-box.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        
+        .result-box.wrong {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .solution {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* 최종 선택 화면 */
+        .final-screen {
+            display: none;
+            padding: 20px;
+        }
+        
+        .paper-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .paper {
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .paper-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .paper-content {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .suspects-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .suspect {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .suspect:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .suspect-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        
+        .suspect-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        /* 모달 */
+        .modal {
+            display: none;
             position: fixed;
-            width: 10px;
-            height: 10px;
-            pointer-events: none;
-            animation: fall 2s linear forwards;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
         }
-
-        @keyframes fall {
-            to {
-                transform: translateY(100vh) rotate(360deg);
-                opacity: 0;
-            }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
         }
-
-        .penalty-flash {
-            animation: shake 0.5s;
+        
+        .modal-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
         }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
+        
+        .modal-title.success {
+            color: #28a745;
         }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 10px 0;
-            }
-            .paper {
-                padding: 15px;
-            }
-            .question-text {
-                font-size: 14px;
-            }
+        
+        .modal-title.fail {
+            color: #dc3545;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🔋 에너지 효율 시뮬레이션</h1>
-            <div class="mode-selector">
-                <button class="mode-btn active" onclick="setMode('single')">혼자 풀기</button>
-                <button class="mode-btn" onclick="setMode('match')">친구와 대결</button>
+        <!-- 인트로 화면 -->
+        <div id="introScreen" class="intro-screen">
+            <div style="position: relative;">
+                <span class="emoji-deco emoji-left">🔍</span>
+                <h1 class="intro-title">범인을 찾아라!</h1>
+                <span class="emoji-deco emoji-right">🎩</span>
             </div>
-            <div class="match-section" id="matchSection">
-                <div class="match-status" id="matchStatus">친구와 실시간 대결을 시작하세요!</div>
-                <button class="match-btn" onclick="startMatch()">매칭 시작</button>
+            <button class="start-button" onclick="startGame()">새 게임</button>
+        </div>
+        
+        <!-- 게임 화면 -->
+        <div id="gameScreen" class="game-screen">
+            <div class="header">
+                <div class="stage-info">Stage <span id="currentStage">1</span>/5</div>
+                <div class="hearts" id="hearts">❤️❤️❤️</div>
+            </div>
+            
+            <div class="hint-box">
+                <div class="hint-title">🔎 범인이 남겨놓은 힌트를 풀자!</div>
+            </div>
+            
+            <div class="problem-box">
+                <div class="problem-text" id="problemText"></div>
+                
+                <div class="input-group">
+                    <label>효율(%)</label>
+                    <input type="number" id="answerInput" placeholder="답을 입력하세요">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-check" onclick="checkAnswer()">정답확인</button>
+                    <button class="btn btn-new" onclick="resetGame()">새 게임</button>
+                </div>
+                
+                <div id="resultBox" class="result-box">
+                    <div class="result-title" id="resultTitle"></div>
+                    <div class="solution" id="solution"></div>
+                </div>
             </div>
         </div>
         
-        <div class="paper">
-            <div class="score-board">
-                <div class="score-item">
-                    <div class="score-label">정답</div>
-                    <div class="score-value" id="correctScore">0</div>
+        <!-- 최종 선택 화면 -->
+        <div id="finalScreen" class="final-screen">
+            <div class="hint-box">
+                <div class="hint-title">🎯 범인을 지목하라!</div>
+            </div>
+            
+            <div class="paper-container">
+                <div class="paper">
+                    <div class="paper-title">증거물 A - 용의자 1의 메모</div>
+                    <div class="paper-content" id="fakeAnswers1"></div>
                 </div>
-                <div class="score-item">
-                    <div class="score-label">오답</div>
-                    <div class="score-value" style="color: #ff6b6b;" id="wrongScore">0</div>
+                <div class="paper">
+                    <div class="paper-title">증거물 B - 용의자 2의 메모</div>
+                    <div class="paper-content" id="correctAnswers"></div>
                 </div>
-                <div class="score-item opponent-score" id="opponentScore">
-                    <div class="score-label">상대 점수</div>
-                    <div class="score-value" style="color: #51cf66;" id="opponentValue">0</div>
+                <div class="paper">
+                    <div class="paper-title">증거물 C - 용의자 3의 메모</div>
+                    <div class="paper-content" id="fakeAnswers2"></div>
                 </div>
             </div>
-
-            <div class="question-box" id="questionBox">
-                <!-- 문제가 여기에 표시됩니다 -->
+            
+            <div class="suspects-container">
+                <div class="suspect" onclick="selectSuspect(0)">
+                    <div class="suspect-icon">👨</div>
+                    <div class="suspect-name">용의자 1</div>
+                </div>
+                <div class="suspect" onclick="selectSuspect(1)">
+                    <div class="suspect-icon">🧑</div>
+                    <div class="suspect-name">용의자 2</div>
+                </div>
+                <div class="suspect" onclick="selectSuspect(2)">
+                    <div class="suspect-icon">👩</div>
+                    <div class="suspect-name">용의자 3</div>
+                </div>
             </div>
         </div>
-
-        <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새 문제</button>
     </div>
-
+    
+    <!-- 모달 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle"></div>
+            <button class="start-button" onclick="resetGame()">새 게임</button>
+        </div>
+    </div>
+    
     <script>
-        let currentMode = 'single';
-        let correctCount = 0;
-        let wrongCount = 0;
-        let opponentScore = 0;
-        let isMatched = false;
-        let selectedChoice = null;
-        let isAnswered = false;
-        let currentAnswer = null;
-
-        const problemTemplates = [
-            {
-                type: 'comparison',
-                generate: () => {
-                    const energyA = Math.floor(Math.random() * 6 + 5) * 10;
-                    const efficiencyA = Math.floor(Math.random() * 3 + 6) * 10;
-                    const usefulA = energyA * efficiencyA / 100;
-                    
-                    const energyB = Math.floor(Math.random() * 6 + 5) * 10;
-                    const efficiencyB = Math.floor(Math.random() * 3 + 3) * 10;
-                    const usefulB = energyB * efficiencyB / 100;
-
-                    const variations = [
-                        {
-                            question: `전기 자동차 A, B에 공급한 전기 에너지와 바퀴를 움직이는 데 사용한 에너지는 다음과 같다.`,
-                            data: `• A: 공급 에너지 ${energyA} J, 유용한 에너지 ${usefulA} J<br>• B: 공급 에너지 ${energyB} J, 유용한 에너지 ${usefulB} J`,
-                            options: [
-                                { text: '에너지 효율은 B가 A보다 크다.', correct: efficiencyB > efficiencyA },
-                                { text: '공급한 전기 에너지가 같을 때 버려지는 열에너지는 A가 B보다 많다.', correct: efficiencyA < efficiencyB },
-                                { text: '바퀴를 움직이는 에너지가 같을 때 공급된 전기 에너지의 양은 A가 B보다 적다.', correct: efficiencyA > efficiencyB },
-                            ],
-                            explanation: `A의 효율: ${usefulA}/${energyA}×100=${efficiencyA}%, B의 효율: ${usefulB}/${energyB}×100=${efficiencyB}%<br>효율이 높을수록 같은 에너지로 더 많은 일을 할 수 있고, 버려지는 에너지가 적습니다.`
-                        },
-                        {
-                            question: `두 가전제품 A와 B의 에너지 사용 현황이다.`,
-                            data: `• A: 소비 전력 ${energyA} W, 출력 ${usefulA} W<br>• B: 소비 전력 ${energyB} W, 출력 ${usefulB} W`,
-                            options: [
-                                { text: 'A의 에너지 효율이 B보다 높다.', correct: efficiencyA > efficiencyB },
-                                { text: 'B가 A보다 더 많은 에너지를 낭비한다.', correct: (energyB - usefulB) > (energyA - usefulA) },
-                                { text: '같은 시간 작동 시 A가 B보다 전기를 더 많이 소비한다.', correct: energyA > energyB },
-                            ],
-                            explanation: `A의 효율: ${efficiencyA}%, B의 효율: ${efficiencyB}%<br>효율이 높은 제품일수록 같은 효과를 내는데 더 적은 에너지를 사용합니다.`
-                        }
-                    ];
-
-                    return variations[Math.floor(Math.random() * variations.length)];
-                }
-            },
-            {
-                type: 'calculation',
-                generate: () => {
-                    const supplied = Math.floor(Math.random() * 6 + 4) * 10;
-                    const useful = Math.floor(Math.random() * 4 + 2) * 10;
-                    const correctEfficiency = Math.round(useful / supplied * 100);
-
-                    const variations = [
-                        {
-                            question: `어떤 조명에 매초 ${supplied} J의 전기 에너지를 공급하였더니, ${useful} J의 빛에너지가 발생하였다. 이 조명의 에너지 효율은?`,
-                            options: [
-                                { text: `${correctEfficiency - 10}%`, correct: false },
-                                { text: `${correctEfficiency - 5}%`, correct: false },
-                                { text: `${correctEfficiency}%`, correct: true },
-                                { text: `${correctEfficiency + 5}%`, correct: false },
-                                { text: `${correctEfficiency + 10}%`, correct: false }
-                            ],
-                            explanation: `에너지 효율 = (유용한 에너지 / 공급한 에너지) × 100<br>= (${useful} / ${supplied}) × 100 = ${correctEfficiency}%`
-                        },
-                        {
-                            question: `열기관이 ${supplied} J의 에너지를 공급받아 ${useful} J의 일을 하였다. 이 열기관의 열효율은?`,
-                            options: [
-                                { text: `${correctEfficiency}%`, correct: true },
-                                { text: `${100 - correctEfficiency}%`, correct: false },
-                                { text: `${correctEfficiency + 10}%`, correct: false },
-                                { text: `${Math.round(supplied/useful)}%`, correct: false },
-                                { text: `${Math.round(useful/10)}%`, correct: false }
-                            ],
-                            explanation: `열효율 = (한 일 / 공급받은 에너지) × 100<br>= (${useful} / ${supplied}) × 100 = ${correctEfficiency}%`
-                        }
-                    ];
-
-                    return variations[Math.floor(Math.random() * variations.length)];
-                }
-            },
-            {
-                type: 'concept',
-                generate: () => {
-                    const concepts = [
-                        {
-                            question: '에너지 효율에 대한 설명으로 옳은 것을 모두 고르면?',
-                            options: [
-                                { text: '효율이 높을수록 같은 효과를 내는 데 더 적은 에너지를 사용한다.', correct: true },
-                                { text: '에너지 효율은 버려진 에너지의 비율이다.', correct: false },
-                                { text: '에너지 효율은 100%를 넘을 수 있다.', correct: false },
-                                { text: '효율이 낮을수록 버려지는 열에너지가 많다.', correct: true },
-                                { text: '에너지 효율 등급 5등급이 가장 효율이 좋다.', correct: false }
-                            ],
-                            explanation: '에너지 효율은 공급한 에너지 중 유용하게 사용된 비율이며, 100%를 초과할 수 없습니다. 효율이 높을수록 에너지를 효과적으로 사용하는 것입니다.'
-                        },
-                        {
-                            question: '에너지 전환과 보존에 대한 설명으로 옳은 것은?',
-                            options: [
-                                { text: '에너지는 전환되어도 총량이 보존된다.', correct: true },
-                                { text: '전환 시 일부 에너지가 사라진다.', correct: false },
-                                { text: '열에너지는 다시 100% 사용할 수 있다.', correct: false },
-                                { text: '에너지 보존 법칙 때문에 절약이 필요없다.', correct: false },
-                                { text: '에너지는 새롭게 만들어질 수 있다.', correct: false }
-                            ],
-                            explanation: '에너지 보존 법칙에 따라 에너지의 총량은 일정하지만, 전환 과정에서 유용하게 사용할 수 없는 형태(열)로 변환되므로 절약이 필요합니다.'
-                        }
-                    ];
-
-                    return concepts[Math.floor(Math.random() * concepts.length)];
+        let currentStage = 1;
+        let hearts = 3;
+        let problems = [];
+        let answers = [];
+        let culpritIndex = 0; // 범인의 위치 (0, 1, 2 중 랜덤)
+        
+        function generateProblem() {
+            const divisors = [10, 20, 25, 50, 100]; // 100의 약수
+            const supply = divisors[Math.floor(Math.random() * divisors.length)];
+            
+            // 생산 에너지는 공급 에너지의 10~90% 사이, 10단위
+            const maxOutput = Math.floor(supply * 0.9 / 10) * 10;
+            const minOutput = Math.floor(supply * 0.1 / 10) * 10;
+            const possibleOutputs = [];
+            
+            for (let i = minOutput; i <= maxOutput; i += 10) {
+                if (i > 0 && i < supply) {
+                    possibleOutputs.push(i);
                 }
             }
-        ];
-
-        function setMode(mode) {
-            currentMode = mode;
-            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
             
-            if (mode === 'match') {
-                document.getElementById('matchSection').classList.add('active');
-            } else {
-                document.getElementById('matchSection').classList.remove('active');
-                document.getElementById('opponentScore').classList.remove('active');
-                isMatched = false;
-            }
+            if (possibleOutputs.length === 0) return generateProblem();
+            
+            const output = possibleOutputs[Math.floor(Math.random() * possibleOutputs.length)];
+            const efficiency = Math.round((output / supply) * 100);
+            
+            return {
+                supply: supply,
+                output: output,
+                efficiency: efficiency
+            };
         }
-
-        function startMatch() {
-            const statusEl = document.getElementById('matchStatus');
-            statusEl.textContent = '매칭 중...';
-            
-            setTimeout(() => {
-                isMatched = true;
-                opponentScore = 0;
-                statusEl.textContent = '매칭 완료! 대결이 시작되었습니다!';
-                document.getElementById('opponentScore').classList.add('active');
-                
-                // 상대방 점수 시뮬레이션
-                setInterval(() => {
-                    if (isMatched && Math.random() > 0.7) {
-                        opponentScore++;
-                        document.getElementById('opponentValue').textContent = opponentScore;
-                    }
-                }, 3000);
-            }, 1500);
-        }
-
-        function generateNewProblem() {
-            isAnswered = false;
-            selectedChoice = null;
-            
-            const template = problemTemplates[Math.floor(Math.random() * problemTemplates.length)];
-            const problem = template.generate();
-            
-            let html = `
-                <div class="question-number">문제</div>
-                <div class="question-text">${problem.question}</div>
+        
+        function displayProblem() {
+            const problem = problems[currentStage - 1];
+            document.getElementById('problemText').innerHTML = `
+                어느 전동기에 <span class="highlight">${problem.supply} J</span>의 전기 에너지를 공급하였더니 
+                <span class="highlight">${problem.output} J</span>의 역학적 에너지를 생산하였다.
+                <br><br>
+                이 전동기의 효율(%)은 얼마인가?
             `;
-
-            if (problem.data) {
-                html += `<div class="data-box">${problem.data}</div>`;
-            }
-
-            const shuffledOptions = [...problem.options].sort(() => Math.random() - 0.5);
-            const correctIndex = shuffledOptions.findIndex(opt => opt.correct);
-            currentAnswer = correctIndex;
-
-            html += '<ul class="choices">';
-            shuffledOptions.forEach((option, index) => {
-                html += `<li class="choice" onclick="selectChoice(${index}, ${option.correct})">${index + 1}. ${option.text}</li>`;
-            });
-            html += '</ul>';
-
-            html += `<div class="explanation" id="explanation">
-                <div class="explanation-title">💡 해설</div>
-                <div>${problem.explanation}</div>
-            </div>`;
-
-            document.getElementById('questionBox').innerHTML = html;
+            document.getElementById('answerInput').value = '';
+            // 결과 박스는 지우지 않음 - 틀린 문제의 풀이를 계속 볼 수 있도록
         }
-
-        function selectChoice(index, isCorrect) {
-            if (isAnswered) {
-                // 이미 선택한 답을 다시 클릭하면 취소
-                if (selectedChoice === index) {
-                    document.querySelectorAll('.choice').forEach(choice => {
-                        choice.classList.remove('selected', 'correct', 'wrong', 'disabled');
-                    });
-                    document.getElementById('explanation').classList.remove('show');
-                    isAnswered = false;
-                    selectedChoice = null;
-                }
-                return;
-            }
-
-            selectedChoice = index;
-            isAnswered = true;
-
-            const choices = document.querySelectorAll('.choice');
-            choices.forEach((choice, i) => {
-                choice.classList.add('disabled');
-                if (i === index) {
-                    choice.classList.add('selected');
-                }
-            });
-
-            if (isCorrect) {
-                choices[index].classList.add('correct');
-                correctCount++;
-                document.getElementById('correctScore').textContent = correctCount;
-                createConfetti();
+        
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            const problem = problems[currentStage - 1];
+            const correctAnswer = problem.efficiency;
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultTitle = document.getElementById('resultTitle');
+            const solution = document.getElementById('solution');
+            
+            if (userAnswer === correctAnswer) {
+                resultBox.className = 'result-box correct';
+                resultBox.style.display = 'block';
+                resultTitle.textContent = '✅ 정답입니다!';
+                solution.innerHTML = `
+                    <strong>풀이:</strong><br>
+                    효율 = (생산 에너지 / 공급 에너지) × 100<br>
+                    효율 = (${problem.output} / ${problem.supply}) × 100<br>
+                    효율 = ${correctAnswer}%
+                `;
+                
+                answers[currentStage - 1] = correctAnswer;
+                
+                setTimeout(() => {
+                    if (currentStage < 5) {
+                        currentStage++;
+                        document.getElementById('currentStage').textContent = currentStage;
+                        displayProblem();
+                    } else {
+                        showFinalScreen();
+                    }
+                }, 2000);
             } else {
-                choices[index].classList.add('wrong');
-                choices[currentAnswer].classList.add('correct');
-                wrongCount++;
-                document.getElementById('wrongScore').textContent = wrongCount;
-                document.getElementById('questionBox').classList.add('penalty-flash');
-                setTimeout(() => {
-                    document.getElementById('questionBox').classList.remove('penalty-flash');
-                }, 500);
-                document.getElementById('explanation').classList.add('show');
+                hearts--;
+                updateHearts();
+                
+                // 틀린 문제의 풀이를 보여줌
+                resultBox.className = 'result-box wrong';
+                resultBox.style.display = 'block';
+                resultTitle.textContent = '❌ 틀렸습니다!';
+                solution.innerHTML = `
+                    <strong>풀이:</strong><br>
+                    효율 = (생산 에너지 / 공급 에너지) × 100<br>
+                    효율 = (${problem.output} / ${problem.supply}) × 100<br>
+                    효율 = ${correctAnswer}%
+                `;
+                
+                if (hearts === 0) {
+                    showGameOverModal();
+                } else {
+                    // 새로운 문제 생성 (틀린 문제의 풀이는 그대로 유지됨)
+                    problems[currentStage - 1] = generateProblem();
+                    displayProblem();
+                }
             }
         }
-
-        function createConfetti() {
-            const colors = ['#ff6b6b', '#51cf66', '#ffd93d', '#6bcfff', '#a78bfa'];
-            for (let i = 0; i < 30; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * 100 + '%';
-                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    confetti.style.animationDelay = Math.random() * 0.3 + 's';
-                    document.body.appendChild(confetti);
-                    setTimeout(() => confetti.remove(), 2000);
-                }, i * 30);
+        
+        function updateHearts() {
+            const heartsStr = '❤️'.repeat(hearts) + '🖤'.repeat(3 - hearts);
+            document.getElementById('hearts').textContent = heartsStr;
+        }
+        
+        function showGameOverModal() {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            modal.style.display = 'flex';
+            modalTitle.textContent = '범인을 놓쳤습니다..';
+            modalTitle.className = 'modal-title fail';
+        }
+        
+        function showFinalScreen() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('finalScreen').style.display = 'block';
+            
+            // 범인의 위치를 랜덤으로 결정 (0, 1, 2)
+            culpritIndex = Math.floor(Math.random() * 3);
+            
+            // 가짜 답안 생성 (10 단위로 맞춤)
+            const fake1 = Array(5).fill(0).map(() => Math.floor(Math.random() * 9 + 1) * 10).join(', ');
+            const fake2 = Array(5).fill(0).map(() => Math.floor(Math.random() * 9 + 1) * 10).join(', ');
+            
+            // 정답과 가짜 답안을 배치
+            const allAnswers = [fake1, answers.join(', '), fake2];
+            
+            // culpritIndex 위치에 정답이 오도록 배열 재배치
+            const displayAnswers = [allAnswers[0], allAnswers[1], allAnswers[2]];
+            
+            if (culpritIndex === 0) {
+                displayAnswers[0] = answers.join(', ');
+                displayAnswers[1] = fake1;
+                displayAnswers[2] = fake2;
+            } else if (culpritIndex === 1) {
+                displayAnswers[0] = fake1;
+                displayAnswers[1] = answers.join(', ');
+                displayAnswers[2] = fake2;
+            } else {
+                displayAnswers[0] = fake1;
+                displayAnswers[1] = fake2;
+                displayAnswers[2] = answers.join(', ');
+            }
+            
+            document.getElementById('fakeAnswers1').textContent = displayAnswers[0];
+            document.getElementById('correctAnswers').textContent = displayAnswers[1];
+            document.getElementById('fakeAnswers2').textContent = displayAnswers[2];
+        }
+        
+        function selectSuspect(index) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            modal.style.display = 'flex';
+            
+            if (index === culpritIndex) {
+                modalTitle.textContent = '🎉 범인 검거!';
+                modalTitle.className = 'modal-title success';
+            } else {
+                modalTitle.textContent = '범인을 놓쳤습니다..';
+                modalTitle.className = 'modal-title fail';
             }
         }
-
-        // 초기 문제 생성
-        generateNewProblem();
+        
+        function startGame() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('finalScreen').style.display = 'none';
+            document.getElementById('modal').style.display = 'none';
+            
+            currentStage = 1;
+            hearts = 3;
+            problems = [];
+            answers = [];
+            
+            for (let i = 0; i < 5; i++) {
+                problems.push(generateProblem());
+            }
+            
+            document.getElementById('currentStage').textContent = currentStage;
+            updateHearts();
+            displayProblem();
+        }
+        
+        function resetGame() {
+            document.getElementById('introScreen').style.display = 'flex';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('finalScreen').style.display = 'none';
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // Enter 키로 정답 제출
+        document.addEventListener('DOMContentLoaded', function() {
+            const input = document.getElementById('answerInput');
+            if (input) {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        checkAnswer();
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

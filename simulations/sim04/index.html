@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 비교 시뮬레이션</title>
+    <title>하이브리드 자동차 열효율 계산</title>
     <style>
         * {
             margin: 0;
@@ -13,374 +13,460 @@
         
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             min-height: 100vh;
             padding: 20px;
-            color: #333;
         }
         
         .container {
-            max-width: 500px;
+            max-width: 600px;
             margin: 0 auto;
             background: white;
             border-radius: 20px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         }
         
         h1 {
-            color: #667eea;
+            color: #1e3c72;
             text-align: center;
-            margin-bottom: 10px;
-            font-size: 24px;
-        }
-        
-        .subtitle {
-            text-align: center;
-            color: #666;
-            font-size: 14px;
             margin-bottom: 25px;
+            font-size: 22px;
         }
         
-        .device {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            border-radius: 15px;
+        .problem-box {
+            background: #f8f9ff;
             padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #1e3c72;
+        }
+        
+        .problem-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
             margin-bottom: 15px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 3px solid transparent;
         }
         
-        .device:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        .diagram {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
         }
         
-        .device.selected {
-            border-color: #667eea;
-            background: linear-gradient(135deg, #e0e7ff 0%, #cfd9ff 100%);
-        }
-        
-        .device-name {
-            font-size: 20px;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-        
-        .device-data {
+        .engine-diagram {
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 15px;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
         }
         
-        .label {
-            color: #555;
-        }
-        
-        .value {
+        .heat-source {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
             font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+        
+        .engine-box {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 17px;
+            box-shadow: 0 6px 20px rgba(79,172,254,0.3);
+        }
+        
+        .outputs {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .output-box {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .work-output {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        .heat-output {
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
             color: #333;
         }
         
-        .efficiency {
-            background: #fff;
-            padding: 10px;
-            border-radius: 10px;
-            text-align: center;
-            margin-top: 10px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #764ba2;
-        }
-        
-        .selection-order {
-            background: #f0f4ff;
-            padding: 20px;
-            border-radius: 15px;
-            margin: 20px 0;
-        }
-        
-        .selection-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 15px;
-            text-align: center;
-        }
-        
-        .selection-display {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-        
-        .selection-item {
-            background: white;
-            width: 60px;
-            height: 60px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .arrow {
             font-size: 24px;
-            font-weight: bold;
-            color: #667eea;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            color: #1e3c72;
         }
         
-        .selection-item.empty {
-            color: #ccc;
-            border: 2px dashed #ddd;
+        .question-text {
+            font-size: 15px;
+            line-height: 1.9;
+            color: #333;
+            margin: 15px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .sub-question {
+            font-weight: bold;
+            color: #1e3c72;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .input-group {
+            margin: 10px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
         }
         
         .button-group {
             display: flex;
             gap: 10px;
-            margin-top: 15px;
+            margin-top: 20px;
         }
         
         button {
             flex: 1;
             padding: 15px;
+            border: none;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
-            border: none;
-            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.3s;
         }
         
         .new-problem-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
         }
         
-        .new-problem-btn:hover {
+        .check-answer-btn {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+        
+        button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         
-        .reset-btn {
-            background: #e0e0e0;
-            color: #666;
+        button:active {
+            transform: translateY(0);
         }
         
-        .reset-btn:hover {
-            background: #d0d0d0;
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
         }
         
-        .check-btn {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .solution {
+            line-height: 1.8;
             margin-top: 10px;
         }
         
-        .check-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
-        }
-        
-        .check-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .result {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        
-        .result.correct {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-            color: #2d5f3d;
-        }
-        
-        .result.incorrect {
-            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            color: #8b3a3a;
-        }
-        
-        .instruction {
-            background: #fff8e1;
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            color: #555;
-            line-height: 1.6;
-        }
-        
-        .instruction strong {
-            color: #f5576c;
+        .formula {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚡ 에너지 효율 비교</h1>
-        <div class="subtitle">통합과학 - 에너지 효율 연습</div>
+        <h1>🚗 미래형 하이브리드 자동차 열효율 계산</h1>
         
-        <div class="instruction">
-            <strong>문제:</strong> 세 장치의 에너지 효율을 계산하고, <strong>효율이 높은 순서대로</strong> 장치를 클릭하여 정렬하세요.
-        </div>
-        
-        <div id="devices"></div>
-        
-        <div class="selection-order">
-            <div class="selection-title">선택 순서 (높은 효율 → 낮은 효율)</div>
-            <div class="selection-display">
-                <div class="selection-item empty" id="pos1">?</div>
-                <div class="selection-item empty" id="pos2">?</div>
-                <div class="selection-item empty" id="pos3">?</div>
+        <div class="problem-box">
+            <div class="problem-number">3.</div>
+            
+            <div class="question-text">
+                다음 그림은 미래형 하이브리드 에너지 자동차의 엔진 모듈에서 투입된 연료 에너지와 방출된 폐열의 이동을 나타낸 모식도이다.
             </div>
+            
+            <div class="diagram">
+                <div class="engine-diagram">
+                    <div class="heat-source">
+                        고온 연료<br>
+                        Q₁ = <span id="q1-display">?</span> kJ
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="engine-box">엔진 모듈</div>
+                    <div class="outputs">
+                        <div class="output-box heat-output">
+                            배출 폐열 (Q₂)<br>
+                            <span id="q2-display">?</span> kJ
+                        </div>
+                        <div class="output-box work-output">
+                            유효 출력 (W)<br>
+                            <span id="w-display">?</span> kJ
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-text">
+                한 번의 연료 1L 주입으로 엔진이 흡수한 총 에너지는 <span class="highlight"><span id="fuel-energy">37380</span> kJ</span>이며, 
+                이 중 자동차의 주행을 위해 실제로 사용된 일(유효 출력)은 <span class="highlight"><span id="work-energy">20933</span> kJ</span>이다. 
+                이를 바탕으로 다음 물음에 답하시오.
+            </div>
+            
+            <div class="sub-question">(1) 엔진이 흡수한 열량 Q₁, 배출된 폐열량 Q₂, 그리고 자동차가 실제로 한 일 W의 값을 각각 쓰시오.</div>
+            
+            <div class="input-group">
+                <label>Q₁ (kJ):</label>
+                <input type="number" id="input-q1" placeholder="숫자만 입력">
+            </div>
+            
+            <div class="input-group">
+                <label>Q₂ (kJ):</label>
+                <input type="number" id="input-q2" placeholder="숫자만 입력">
+            </div>
+            
+            <div class="input-group">
+                <label>W (kJ):</label>
+                <input type="number" id="input-w" placeholder="숫자만 입력">
+            </div>
+            
+            <div class="sub-question">(2) 이 자동차 엔진 모듈의 열효율은 얼마인가? 계산 과정을 함께 쓰시오.</div>
+            
+            <div class="input-group">
+                <label>열효율 (%):</label>
+                <input type="number" id="input-efficiency" placeholder="정수로 입력">
+            </div>
+            
             <div class="button-group">
-                <button class="reset-btn" onclick="resetSelection()">선택 초기화</button>
-                <button class="check-btn" id="checkBtn" onclick="checkAnswer()" disabled>정답 확인</button>
+                <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새 문제</button>
+                <button class="check-answer-btn" onclick="checkAnswer()">✓ 정답 확인</button>
             </div>
         </div>
         
-        <div id="result"></div>
-        
-        <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새 문제</button>
+        <div class="result-box" id="result-box">
+            <div class="result-title" id="result-title"></div>
+            <div class="solution" id="solution"></div>
+        </div>
     </div>
 
     <script>
-        let devices = [];
-        let selectedOrder = [];
-        let correctOrder = [];
-
+        let currentProblem = {};
+        
         function generateNewProblem() {
-            devices = [];
-            selectedOrder = [];
-            document.getElementById('result').innerHTML = '';
+            // 열효율이 정수가 되도록 문제 생성
+            let fuelEnergy, workEnergy, efficiency;
             
-            const deviceNames = ['A', 'B', 'C'];
+            do {
+                // 100의 자리까지 (100~999)
+                fuelEnergy = Math.floor(Math.random() * 900) + 100;
+                // 효율이 정수가 되도록 약수 관계 생성
+                const efficiencyTarget = Math.floor(Math.random() * 50) + 25; // 25~74%
+                workEnergy = Math.round(fuelEnergy * efficiencyTarget / 100);
+                efficiency = (workEnergy / fuelEnergy * 100);
+            } while (efficiency % 1 !== 0); // 정수가 아니면 다시 생성
             
-            for (let i = 0; i < 3; i++) {
-                const suppliedEnergy = Math.floor(Math.random() * 401) + 100; // 100-500 J
-                const efficiency = Math.floor(Math.random() * 51) + 20; // 20-70%
-                const usefulEnergy = Math.round(suppliedEnergy * efficiency / 100);
-                
-                devices.push({
-                    name: deviceNames[i],
-                    supplied: suppliedEnergy,
-                    useful: usefulEnergy,
-                    efficiency: efficiency
-                });
-            }
+            currentProblem = {
+                fuelEnergy: fuelEnergy,
+                workEnergy: workEnergy,
+                q1: fuelEnergy,
+                w: workEnergy,
+                q2: fuelEnergy - workEnergy,
+                efficiency: efficiency
+            };
             
-            // 정답 순서 계산 (효율 높은 순)
-            correctOrder = devices
-                .map((d, idx) => ({...d, originalIndex: idx}))
-                .sort((a, b) => b.efficiency - a.efficiency)
-                .map(d => d.name);
+            // 화면 업데이트
+            document.getElementById('fuel-energy').textContent = fuelEnergy;
+            document.getElementById('work-energy').textContent = workEnergy;
+            document.getElementById('q1-display').textContent = '?';
+            document.getElementById('q2-display').textContent = '?';
+            document.getElementById('w-display').textContent = '?';
             
-            renderDevices();
-            resetSelection();
+            // 입력 필드 초기화
+            document.getElementById('input-q1').value = '';
+            document.getElementById('input-q2').value = '';
+            document.getElementById('input-w').value = '';
+            document.getElementById('input-efficiency').value = '';
+            
+            // 결과 박스 숨기기
+            document.getElementById('result-box').classList.remove('show');
         }
-
-        function renderDevices() {
-            const container = document.getElementById('devices');
-            container.innerHTML = '';
+        
+        function checkAnswer() {
+            const userQ1 = parseFloat(document.getElementById('input-q1').value);
+            const userQ2 = parseFloat(document.getElementById('input-q2').value);
+            const userW = parseFloat(document.getElementById('input-w').value);
+            const userEfficiency = parseFloat(document.getElementById('input-efficiency').value);
             
-            devices.forEach((device, index) => {
-                const div = document.createElement('div');
-                div.className = 'device';
-                div.onclick = () => selectDevice(device.name);
-                
-                div.innerHTML = `
-                    <div class="device-name">장치 ${device.name}</div>
-                    <div class="device-data">
-                        <span class="label">공급된 에너지:</span>
-                        <span class="value">${device.supplied} J</span>
-                    </div>
-                    <div class="device-data">
-                        <span class="label">유용한 에너지:</span>
-                        <span class="value">${device.useful} J</span>
-                    </div>
-                    <div class="efficiency">
-                        에너지 효율: ${device.efficiency}%
-                    </div>
-                `;
-                
-                container.appendChild(div);
-            });
-        }
-
-        function selectDevice(name) {
-            // 이미 선택된 장치를 다시 클릭하면 선택 취소
-            if (selectedOrder.includes(name)) {
-                selectedOrder = selectedOrder.filter(item => item !== name);
-                updateSelection();
+            // 입력 확인
+            if (isNaN(userQ1) || isNaN(userQ2) || isNaN(userW) || isNaN(userEfficiency)) {
+                alert('모든 답을 입력해주세요!');
                 return;
             }
             
-            if (selectedOrder.length >= 3) {
-                return; // 3개 모두 선택됨
-            }
+            // 정답 확인 (오차 범위 허용)
+            const correctQ1 = Math.abs(userQ1 - currentProblem.q1) < 1;
+            const correctQ2 = Math.abs(userQ2 - currentProblem.q2) < 1;
+            const correctW = Math.abs(userW - currentProblem.w) < 1;
+            const correctEfficiency = Math.abs(userEfficiency - currentProblem.efficiency) < 0.5;
             
-            selectedOrder.push(name);
-            updateSelection();
-        }
-
-        function updateSelection() {
-            // 장치 강조 표시 업데이트
-            const deviceDivs = document.querySelectorAll('.device');
-            deviceDivs.forEach((div, index) => {
-                const deviceName = devices[index].name;
-                if (selectedOrder.includes(deviceName)) {
-                    div.classList.add('selected');
-                } else {
-                    div.classList.remove('selected');
-                }
-            });
+            const allCorrect = correctQ1 && correctQ2 && correctW && correctEfficiency;
             
-            // 선택 순서 표시 업데이트
-            for (let i = 0; i < 3; i++) {
-                const posDiv = document.getElementById(`pos${i + 1}`);
-                if (i < selectedOrder.length) {
-                    posDiv.textContent = selectedOrder[i];
-                    posDiv.classList.remove('empty');
-                } else {
-                    posDiv.textContent = '?';
-                    posDiv.classList.add('empty');
-                }
-            }
+            // 다이어그램에 정답 표시
+            document.getElementById('q1-display').textContent = currentProblem.q1;
+            document.getElementById('q2-display').textContent = currentProblem.q2;
+            document.getElementById('w-display').textContent = currentProblem.w;
             
-            // 정답 확인 버튼 활성화
-            document.getElementById('checkBtn').disabled = selectedOrder.length < 3;
-        }
-
-        function resetSelection() {
-            selectedOrder = [];
-            updateSelection();
-            document.getElementById('result').innerHTML = '';
-        }
-
-        function checkAnswer() {
-            const resultDiv = document.getElementById('result');
-            const isCorrect = JSON.stringify(selectedOrder) === JSON.stringify(correctOrder);
+            // 결과 표시
+            const resultBox = document.getElementById('result-box');
+            const resultTitle = document.getElementById('result-title');
+            const solution = document.getElementById('solution');
             
-            if (isCorrect) {
-                resultDiv.className = 'result correct';
-                resultDiv.innerHTML = '🎉 정답입니다!<br>에너지 효율이 높은 순서대로 잘 정렬했습니다.';
+            if (allCorrect) {
+                resultBox.className = 'result-box correct show';
+                resultTitle.textContent = '🎉 정답입니다!';
+                solution.innerHTML = `
+                    <strong>모든 답이 정확합니다. 잘했습니다!</strong><br><br>
+                    
+                    <strong>【풀이】</strong><br><br>
+                    
+                    <strong>(1) Q₁, Q₂, W 구하기</strong><br><br>
+                    
+                    • Q₁ (엔진이 흡수한 열량): 연료 1L 주입으로 엔진이 흡수한 총 에너지<br>
+                    <div class="formula">Q₁ = ${currentProblem.q1} kJ ✓</div>
+                    
+                    • W (자동차가 실제로 한 일): 자동차의 주행을 위해 실제로 사용된 유효 출력<br>
+                    <div class="formula">W = ${currentProblem.w} kJ ✓</div>
+                    
+                    • Q₂ (배출된 폐열량): 에너지 보존 법칙에 의해<br>
+                    <div class="formula">Q₂ = Q₁ - W = ${currentProblem.q1} - ${currentProblem.w} = ${currentProblem.q2} kJ ✓</div>
+                    
+                    <br><strong>(2) 엔진 모듈의 열효율 계산</strong><br><br>
+                    
+                    열효율(η)은 흡수한 열량에 대한 실제로 한 일의 비율입니다.<br>
+                    <div class="formula">
+                    η = (W / Q₁) × 100<br>
+                    &nbsp;&nbsp; = (${currentProblem.w} / ${currentProblem.q1}) × 100<br>
+                    &nbsp;&nbsp; = ${currentProblem.efficiency}% ✓
+                    </div>
+                    
+                    <strong>답:</strong> 이 자동차 엔진 모듈의 열효율은 ${currentProblem.efficiency}%이다.
+                `;
             } else {
-                resultDiv.className = 'result incorrect';
-                resultDiv.innerHTML = `❌ 틀렸습니다.<br>정답: ${correctOrder.join(' → ')}<br>다시 도전해보세요!`;
+                resultBox.className = 'result-box incorrect show';
+                resultTitle.textContent = '💡 다시 한번 확인해보세요';
+                solution.innerHTML = `
+                    <strong>【풀이】</strong><br><br>
+                    
+                    <strong>(1) Q₁, Q₂, W 구하기</strong><br><br>
+                    
+                    • Q₁ (엔진이 흡수한 열량): 연료 1L 주입으로 엔진이 흡수한 총 에너지<br>
+                    <div class="formula">Q₁ = ${currentProblem.q1} kJ</div>
+                    ${!correctQ1 ? `<span style="color: #dc3545;">→ 입력한 답: ${userQ1} kJ (오답)</span><br>` : '<span style="color: #28a745;">→ 정답입니다! ✓</span><br>'}
+                    
+                    • W (자동차가 실제로 한 일): 자동차의 주행을 위해 실제로 사용된 유효 출력<br>
+                    <div class="formula">W = ${currentProblem.w} kJ</div>
+                    ${!correctW ? `<span style="color: #dc3545;">→ 입력한 답: ${userW} kJ (오답)</span><br>` : '<span style="color: #28a745;">→ 정답입니다! ✓</span><br>'}
+                    
+                    • Q₂ (배출된 폐열량): 에너지 보존 법칙에 의해<br>
+                    <div class="formula">Q₂ = Q₁ - W = ${currentProblem.q1} - ${currentProblem.w} = ${currentProblem.q2} kJ</div>
+                    ${!correctQ2 ? `<span style="color: #dc3545;">→ 입력한 답: ${userQ2} kJ (오답)</span><br>` : '<span style="color: #28a745;">→ 정답입니다! ✓</span><br>'}
+                    
+                    <br><strong>(2) 엔진 모듈의 열효율 계산</strong><br><br>
+                    
+                    열효율(η)은 흡수한 열량에 대한 실제로 한 일의 비율입니다.<br>
+                    <div class="formula">
+                    η = (W / Q₁) × 100<br>
+                    &nbsp;&nbsp; = (${currentProblem.w} / ${currentProblem.q1}) × 100<br>
+                    &nbsp;&nbsp; = ${currentProblem.efficiency}%
+                    </div>
+                    ${!correctEfficiency ? `<span style="color: #dc3545;">→ 입력한 답: ${userEfficiency}% (오답)</span><br>` : '<span style="color: #28a745;">→ 정답입니다! ✓</span><br>'}
+                    
+                    <br><strong>답:</strong> 이 자동차 엔진 모듈의 열효율은 ${currentProblem.efficiency}%이다.
+                `;
             }
+            
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
-
-        // 초기 문제 생성
-        generateNewProblem();
+        
+        // 페이지 로드 시 첫 문제 생성
+        window.onload = function() {
+            generateNewProblem();
+        };
     </script>
 </body>
 </html>

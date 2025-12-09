@@ -3,783 +3,789 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지효율 문제 시뮬레이션</title>
+    <title>마법사의 에너지 효율 퀴즈</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1e0533 0%, #3a1f5c 50%, #1e0533 100%);
             min-height: 100vh;
-            padding: 15px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            padding: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-        }
-        
-        h1 {
-            color: #667eea;
-            text-align: center;
-            margin-bottom: 15px;
-            font-size: 1.4rem;
-        }
-        
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 0.85rem;
-        }
-        
-        .problem-box {
-            background: #f8f9ff;
-            border-left: 4px solid #667eea;
-            padding: 18px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-        
-        .problem-title {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1rem;
-            line-height: 1.6;
-        }
-        
-        .diagram-container {
-            display: flex;
-            flex-direction: column;
-            margin: 20px 0;
-            gap: 20px;
-        }
-        
-        .vehicle {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: hidden;
             position: relative;
-        }
-        
-        .vehicle-title {
-            text-align: center;
-            font-weight: bold;
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-            color: #667eea;
-        }
-        
-        .car-container {
-            position: relative;
-            width: 100%;
-            height: 200px;
-            margin: 20px 0;
-        }
-        
-        .car-body {
-            position: absolute;
-            width: 80%;
-            height: 120px;
-            left: 10%;
-            top: 40px;
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            border-radius: 50px 50px 20px 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-        }
-        
-        .car-body.electric {
-            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
-        }
-        
-        .car-roof {
-            position: absolute;
-            width: 50%;
-            height: 60px;
-            left: 25%;
-            top: 50px;
-            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-            border-radius: 30px 30px 0 0;
-        }
-        
-        .car-window {
-            position: absolute;
-            width: 35%;
-            height: 40px;
-            left: 32.5%;
-            top: 60px;
-            background: rgba(135, 206, 250, 0.6);
-            border-radius: 20px 20px 0 0;
-            border: 2px solid #2c3e50;
-        }
-        
-        .car-wheel {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            background: #34495e;
-            border-radius: 50%;
-            bottom: 30px;
-            border: 5px solid #2c3e50;
-        }
-        
-        .wheel-left {
-            left: 15%;
-        }
-        
-        .wheel-right {
-            right: 15%;
-        }
-        
-        .energy-label {
-            position: absolute;
-            font-size: 0.7rem;
-            font-weight: bold;
-            padding: 5px 8px;
-            border-radius: 8px;
-            white-space: nowrap;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-        
-        .label-input {
-            top: 10px;
-            left: 10%;
-            background: #3498db;
-            color: white;
-        }
-        
-        .label-thermal {
-            top: 10px;
-            right: 10%;
-            background: #e74c3c;
-            color: white;
-        }
-        
-        .label-motion {
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #2ecc71;
-            color: white;
-        }
-        
-        .energy-arrow {
-            position: absolute;
-            font-size: 1.2rem;
-            color: #e74c3c;
-        }
-        
-        .arrow-up {
-            top: 30px;
-            right: 15%;
-            animation: floatUp 1.5s ease-in-out infinite;
-        }
-        
-        .arrow-down {
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            animation: floatDown 1.5s ease-in-out infinite;
-        }
-        
-        @keyframes floatUp {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        
-        @keyframes floatDown {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(10px); }
-        }
-        
-        .car-icon {
-            text-align: center;
-            font-size: 3rem;
-            margin: 10px 0;
-        }
-        
-        .energy-flow {
-            position: relative;
-            height: 180px;
-            display: none;
-        }
-        
-        .energy-box {
-            position: absolute;
-            width: 100%;
-            padding: 8px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 0.75rem;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        
-        .chemical {
-            top: 0;
-            background: #3498db;
-            color: white;
-        }
-        
-        .thermal-large {
-            top: 60px;
-            background: #e74c3c;
-            color: white;
-        }
-        
-        .motion {
-            top: 120px;
-            background: #2ecc71;
-            color: white;
-        }
-        
-        .electrical-input {
-            top: 0;
-            background: #3498db;
-            color: white;
-        }
-        
-        .thermal-small {
-            top: 60px;
-            background: #e74c3c;
-            color: white;
-        }
-        
-        .motion-electric {
-            top: 120px;
-            background: #2ecc71;
-            color: white;
-        }
-        
-        .arrow {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 1.5rem;
-            color: #7f8c8d;
-        }
-        
-        .arrow1 { top: 48px; }
-        .arrow2 { top: 108px; }
-        
-        .options-box {
-            background: #fff;
-            padding: 18px;
-            border-radius: 10px;
-            margin: 20px 0;
-            border: 2px solid #e0e0e0;
-        }
-        
-        .option-title {
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 12px;
-            font-size: 1rem;
-            text-align: center;
-        }
-        
-        .option-item {
-            margin-bottom: 10px;
-            padding: 8px;
-            color: #333;
-            line-height: 1.7;
-            font-size: 0.9rem;
-        }
-        
-        .choices-box {
-            margin-bottom: 20px;
-        }
-        
-        .choice {
-            background: white;
-            border: 2px solid #ddd;
-            padding: 12px;
-            margin-bottom: 8px;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-        }
-        
-        .choice:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
-            transform: translateX(3px);
-        }
-        
-        .choice.selected {
-            border-color: #667eea;
-            background: #667eea;
-            color: white;
-            font-weight: bold;
-        }
-        
-        .choice.correct {
-            border-color: #27ae60;
-            background: #27ae60;
-            color: white;
-        }
-        
-        .choice.wrong {
-            border-color: #e74c3c;
-            background: #e74c3c;
-            color: white;
-        }
-        
-        .btn-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        .btn {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .btn-check {
-            background: #667eea;
-            color: white;
-        }
-        
-        .btn-check:hover:not(:disabled) {
-            background: #5568d3;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-new {
-            background: #27ae60;
-            color: white;
-        }
-        
-        .btn-new:hover {
-            background: #229954;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
-        }
-        
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .result-box {
-            padding: 18px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: center;
-            font-size: 1.05rem;
-            font-weight: bold;
-            display: none;
-        }
-        
-        .result-box.show {
-            display: block;
-        }
-        
-        .result-box.correct {
-            background: #d4edda;
-            color: #155724;
-            border: 2px solid #c3e6cb;
-        }
-        
-        .result-box.wrong {
-            background: #f8d7da;
-            color: #721c24;
-            border: 2px solid #f5c6cb;
-        }
-        
-        .explanation {
-            background: #fff3cd;
-            border: 2px solid #ffc107;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
-            display: none;
-            text-align: left;
-        }
-        
-        .explanation.show {
-            display: block;
-        }
-        
-        .explanation-title {
-            font-weight: bold;
-            color: #856404;
-            margin-bottom: 10px;
-            font-size: 1rem;
-        }
-        
-        .explanation-content {
-            color: #856404;
-            line-height: 1.7;
-            font-size: 0.9rem;
         }
 
-        @media (max-width: 480px) {
-            .car-container {
-                height: 180px;
+        .stars {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6a0dad 0%, #9d4edd 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .intro-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 30px #ffd700, 0 0 60px #ff00ff;
+            margin-bottom: 30px;
+            animation: glow 2s infinite;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 30px #ffd700, 0 0 60px #ff00ff; }
+            50% { text-shadow: 0 0 50px #ffd700, 0 0 100px #ff00ff; }
+        }
+
+        .start-btn {
+            padding: 20px 50px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #3a1f5c;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.6);
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 15px 50px rgba(255, 215, 0, 0.8);
+        }
+
+        .game-container {
+            display: none;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .score-bar {
+            background: rgba(106, 13, 173, 0.8);
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            color: #ffd700;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .question-bubble {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(240, 230, 255, 0.95));
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .question-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 20px solid rgba(240, 230, 255, 0.95);
+        }
+
+        .question-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #3a1f5c;
+            margin-bottom: 15px;
+        }
+
+        .car-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+        }
+
+        .car-box {
+            flex: 1;
+            margin: 0 5px;
+            padding: 10px;
+            background: linear-gradient(135deg, #e0d5ff, #f0e5ff);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .statements-section {
+            background: rgba(157, 78, 221, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #9d4edd;
+        }
+
+        .statements-title {
+            font-weight: bold;
+            color: #6a0dad;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .statement {
+            margin: 8px 0;
+            color: #3a1f5c;
+            line-height: 1.6;
+        }
+
+        .answer-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #9d4edd;
+        }
+
+        .answer-title {
+            font-weight: bold;
+            color: #6a0dad;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #9d4edd, #c77dff);
+            color: white;
+            border: 3px solid #ffd700;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.5);
+            background: linear-gradient(135deg, #c77dff, #e0aaff);
+        }
+
+        .wizard-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            position: relative;
+            height: 300px;
+        }
+
+        .wizard {
+            font-size: 150px;
+            position: relative;
+            z-index: 10;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+
+        .magic-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffd700, transparent);
+            border-radius: 50%;
+            animation: sparkleAnim 1s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
             }
-            .car-body {
-                height: 100px;
-                top: 50px;
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
             }
-            .car-roof {
-                height: 50px;
-                top: 60px;
+        }
+
+        .falling-star {
+            position: absolute;
+            width: 3px;
+            height: 30px;
+            background: linear-gradient(to bottom, #ffd700, transparent);
+            animation: fall 1.5s ease-in;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(400px);
+                opacity: 0;
             }
-            .car-window {
-                height: 35px;
-                top: 65px;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: explode 1s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes explode {
+            to {
+                transform: translate(var(--fx), var(--fy)) scale(0);
+                opacity: 0;
             }
-            .car-wheel {
-                width: 35px;
-                height: 35px;
+        }
+
+        .correct-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 40px #ffd700, 0 0 80px #ff00ff;
+            animation: correctAnim 1s ease-out;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes correctAnim {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotate(-20deg);
             }
-            .energy-label {
-                font-size: 0.65rem;
-                padding: 4px 6px;
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        .wrong-x {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 0 0 30px #ff0000;
+            animation: wrongAnim 0.8s ease-out;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes wrongAnim {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(2) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(180deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotate(360deg);
+            }
+        }
+
+        .result-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6a0dad 0%, #9d4edd 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 500;
+        }
+
+        .result-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 40px #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .magical-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffd700;
+            animation: float 3s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>⚡ 에너지 효율 연습 문제</h1>
-        <div class="subtitle">2022 개정 통합과학2 - 환경과 에너지</div>
-        
-        <div class="problem-box">
-            <div class="problem-title">13. 그림 (가)와 (나)는 화석 연료를 사용하는 일반 자동차와 전기 에너지를 사용하는 전기 자동차에서의 에너지 전환을 각각 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?</div>
+    <div class="stars" id="starsContainer"></div>
+
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-title">✨ 마법사의 저택에<br>오신 걸 환영합니다! ✨</div>
+        <div style="font-size: 18px; color: white; margin: 20px; text-align: center;">
+            마법사와 함께 에너지 효율을 배워봐요!
+        </div>
+        <button class="start-btn" onclick="startGame()">입장하기</button>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="score-bar">
+            🔮 문제 <span id="currentQ">1</span> / 5 | ⭐ 정답: <span id="correctCount">0</span>
+        </div>
+
+        <div class="question-bubble">
+            <div class="question-text" id="questionText"></div>
+            <div class="car-info" id="carInfo"></div>
             
-            <div class="diagram-container">
-                <div class="vehicle">
-                    <div class="vehicle-title">(가) 화석 연료 자동차</div>
-                    <div class="car-container">
-                        <div class="car-body">
-                            <div class="car-roof"></div>
-                            <div class="car-window"></div>
-                        </div>
-                        <div class="car-wheel wheel-left"></div>
-                        <div class="car-wheel wheel-right"></div>
-                        
-                        <div class="energy-label label-input" id="labelInputA">
-                            화학 에너지<br>100%
-                        </div>
-                        <div class="energy-label label-thermal" id="labelThermalA">
-                            열 손실<br>82%
-                        </div>
-                        <div class="energy-label label-motion" id="labelMotionA">
-                            운동 에너지 18%
-                        </div>
-                        
-                        <div class="energy-arrow arrow-up">🔥</div>
-                        <div class="energy-arrow arrow-down">⚡</div>
-                    </div>
-                </div>
-                
-                <div class="vehicle">
-                    <div class="vehicle-title">(나) 전기 자동차</div>
-                    <div class="car-container">
-                        <div class="car-body electric">
-                            <div class="car-roof"></div>
-                            <div class="car-window"></div>
-                        </div>
-                        <div class="car-wheel wheel-left"></div>
-                        <div class="car-wheel wheel-right"></div>
-                        
-                        <div class="energy-label label-input" id="labelInputB">
-                            전기 에너지<br>100%
-                        </div>
-                        <div class="energy-label label-thermal" id="labelThermalB">
-                            열 손실<br>20%
-                        </div>
-                        <div class="energy-label label-motion" id="labelMotionB">
-                            운동 에너지 80%
-                        </div>
-                        
-                        <div class="energy-arrow arrow-up">🔥</div>
-                        <div class="energy-arrow arrow-down">⚡</div>
-                    </div>
-                </div>
+            <div class="statements-section">
+                <div class="statements-title">< 보기 ></div>
+                <div id="statementsContainer"></div>
             </div>
             
-            <div class="options-box">
-                <div class="option-title">&lt; 보기 &gt;</div>
-                <div class="option-item" id="optionA">ㄱ. 에너지 효율은 B가 A보다 크다.</div>
-                <div class="option-item" id="optionB">ㄴ. 공급한 전기 에너지가 같을 때 버려지는 열에너지는 A가 B보다 많다.</div>
-                <div class="option-item" id="optionC">ㄷ. 바퀴를 움직이는 에너지가 같을 때 공급된 전기 에너지의 양은 A가 B보다 적다.</div>
+            <div class="answer-section">
+                <div class="answer-title">정답을 고르세요:</div>
+                <div class="options" id="optionsContainer"></div>
             </div>
         </div>
-        
-        <div class="choices-box" id="choicesBox"></div>
-        
-        <div class="btn-container">
-            <button class="btn btn-check" id="checkBtn">정답 확인</button>
-            <button class="btn btn-new" id="newBtn">새 문제</button>
-        </div>
-        
-        <div class="result-box" id="resultBox"></div>
-        <div class="explanation" id="explanationBox">
-            <div class="explanation-title">📝 해설</div>
-            <div class="explanation-content" id="explanationContent"></div>
+
+        <div class="wizard-container">
+            <div class="magic-effect" id="magicEffect"></div>
+            <div class="wizard">🧙‍♀️</div>
         </div>
     </div>
 
-    <script>
-        let currentProblem = {};
-        let selectedChoice = null;
+    <div class="result-screen" id="resultScreen">
+        <div class="result-title" id="resultTitle"></div>
+        <div style="font-size: 24px; color: white; margin: 20px;">
+            최종 점수: <span id="finalScore">0</span> / 5
+        </div>
+        <button class="start-btn" onclick="location.reload()">다시 도전하기</button>
+    </div>
 
-        function generateProblem() {
-            // 더 다양한 경우의 수를 위해 효율 범위 조정
-            // 경우 1: (가)가 낮고 (나)가 높음 (40% 확률)
-            // 경우 2: (가)가 높고 (나)가 낮음 (40% 확률)
-            // 경우 3: 비슷한 효율 (20% 확률)
-            
-            const scenario = Math.random();
-            let efficiencyA, efficiencyB;
-            
-            if (scenario < 0.4) {
-                // (가) 낮음, (나) 높음
-                efficiencyA = 15 + Math.floor(Math.random() * 35); // 15~49%
-                efficiencyB = 60 + Math.floor(Math.random() * 30); // 60~89%
-            } else if (scenario < 0.8) {
-                // (가) 높음, (나) 낮음
-                efficiencyA = 60 + Math.floor(Math.random() * 30); // 60~89%
-                efficiencyB = 15 + Math.floor(Math.random() * 35); // 15~49%
-            } else {
-                // 비슷한 효율
-                const baseEff = 40 + Math.floor(Math.random() * 30); // 40~69%
-                efficiencyA = baseEff + Math.floor(Math.random() * 11) - 5; // ±5%
-                efficiencyB = baseEff + Math.floor(Math.random() * 11) - 5; // ±5%
+    <script>
+        let currentQuestion = 1;
+        let correctCount = 0;
+        let magicIntensity = [1, 1.5, 2, 2.5, 3];
+
+        // 배경 별 생성
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(star);
             }
-            
-            const thermalA = 100 - efficiencyA;
-            const thermalB = 100 - efficiencyB;
-            
-            currentProblem = {
-                chemicalEnergy: 100,
-                thermalA: thermalA,
-                motionA: efficiencyA,
-                electricalEnergy: 100,
-                thermalB: thermalB,
-                motionB: efficiencyB,
-                efficiencyA: efficiencyA,
-                efficiencyB: efficiencyB
-            };
-            
-            // 보기 생성
-            generateOptions();
-            
-            // 화면 업데이트
-            updateDisplay();
-            
-            // 선택지 생성
-            generateChoices();
-            
-            // 초기화
-            selectedChoice = null;
-            document.getElementById('resultBox').className = 'result-box';
-            document.getElementById('explanationBox').className = 'explanation';
-            document.getElementById('checkBtn').disabled = true;
         }
-        
-        function generateOptions() {
-            const effA = currentProblem.efficiencyA;
-            const effB = currentProblem.efficiencyB;
-            const thermalA = currentProblem.thermalA;
-            const thermalB = currentProblem.thermalB;
-            
-            // ㄱ. 에너지 효율 비교 (나 > 가)
-            currentProblem.optionA = {
-                text: `ㄱ. 에너지 효율은 (나)가 (가)보다 크다.`,
-                isCorrect: effB > effA
-            };
-            
-            // ㄴ. 열에너지 손실 비교 - 더 구체적으로
-            // "공급한 에너지가 같을 때" 라는 조건
-            currentProblem.optionB = {
-                text: `ㄴ. 공급한 에너지가 같을 때 버려지는 열에너지는 (가)가 (나)보다 많다.`,
-                isCorrect: thermalA > thermalB
-            };
-            
-            // ㄷ. 구체적인 수치 비교로 변경
-            // 효율의 합이 특정 값보다 큰지 확인
-            const totalEfficiency = effA + effB;
-            currentProblem.optionC = {
-                text: `ㄷ. (가)와 (나)의 에너지 효율을 합하면 100%를 넘는다.`,
-                isCorrect: totalEfficiency > 100
-            };
+
+        function startGame() {
+            document.getElementById('introScreen').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            generateNewProblem();
         }
-        
-        function updateDisplay() {
-            // 자동차 내부 라벨 업데이트
-            document.getElementById('labelThermalA').innerHTML = `열 손실<br>${currentProblem.thermalA}%`;
-            document.getElementById('labelMotionA').innerHTML = `운동 에너지 ${currentProblem.motionA}%`;
-            document.getElementById('labelThermalB').innerHTML = `열 손실<br>${currentProblem.thermalB}%`;
-            document.getElementById('labelMotionB').innerHTML = `운동 에너지 ${currentProblem.motionB}%`;
+
+        function generateNewProblem() {
+            // 문제마다 다른 효율 범위 설정 (정답이 다양하게)
+            let effA, effB;
             
-            document.getElementById('optionA').innerHTML = currentProblem.optionA.text;
-            document.getElementById('optionB').innerHTML = currentProblem.optionB.text;
-            document.getElementById('optionC').innerHTML = currentProblem.optionC.text;
-        }
-        
-        function generateChoices() {
-            // 모든 가능한 조합 생성 (ㄱ, ㄴ, ㄷ의 7가지 조합)
-            const allCombinations = [
-                { value: 'A', text: 'ㄱ', options: ['A'] },
-                { value: 'B', text: 'ㄴ', options: ['B'] },
-                { value: 'C', text: 'ㄷ', options: ['C'] },
-                { value: 'AB', text: 'ㄱ, ㄴ', options: ['A', 'B'] },
-                { value: 'AC', text: 'ㄱ, ㄷ', options: ['A', 'C'] },
-                { value: 'BC', text: 'ㄴ, ㄷ', options: ['B', 'C'] },
-                { value: 'ABC', text: 'ㄱ, ㄴ, ㄷ', options: ['A', 'B', 'C'] }
+            if (currentQuestion === 1 || currentQuestion === 4) {
+                // 1번, 4번: effA가 더 높음 → 정답 ㄱ, ㄷ 또는 ㄱ
+                effA = Math.floor(Math.random() * 10 + 75); // 75-84%
+                effB = Math.floor(Math.random() * 10 + 60); // 60-69%
+            } else if (currentQuestion === 2) {
+                // 2번: effB가 훨씬 높음 → 정답 ㄴ, ㄷ
+                effA = Math.floor(Math.random() * 10 + 20); // 20-29%
+                effB = Math.floor(Math.random() * 10 + 80); // 80-89%
+            } else if (currentQuestion === 3) {
+                // 3번: 비슷함 → 정답 ㄷ만
+                effA = Math.floor(Math.random() * 5 + 70); // 70-74%
+                effB = Math.floor(Math.random() * 5 + 70); // 70-74%
+            } else {
+                // 5번: effB가 약간 높음 → 정답 ㄴ
+                effA = Math.floor(Math.random() * 10 + 65); // 65-74%
+                effB = Math.floor(Math.random() * 10 + 75); // 75-84%
+            }
+
+            window.currentEffA = effA;
+            window.currentEffB = effB;
+
+            // 문제 유형 랜덤 선택 (5가지 다른 문제)
+            const problemTypes = [
+                {
+                    // 문제 1: 기본 비교 문제
+                    question: `그림 (가)와 (나)는 화석 연료를 사용하는 일반 자동차와 전기 자동차의 에너지 효율을 나타낸 것이다.`,
+                    statements: [
+                        { text: `ㄱ. 에너지 효율은 (가)가 (나)보다 크다.`, correct: effA > effB },
+                        { text: `ㄴ. 공급한 에너지가 같을 때 버려지는 열에너지는 (가)가 (나)보다 많다.`, correct: effA < effB },
+                        { text: `ㄷ. (나)는 감속 시 운동 에너지를 회수하여 재사용할 수 있다.`, correct: true }
+                    ]
+                },
+                {
+                    // 문제 2: 원하는 용도 사용 비율
+                    question: `다음은 일반 자동차 (가)와 전기 자동차 (나)의 에너지 효율을 비교한 것이다.`,
+                    statements: [
+                        { text: `ㄱ. 공급한 에너지에 대해 원하는 용도로 사용한 에너지의 비율은 (가)가 (나)보다 높다.`, correct: effA > effB },
+                        { text: `ㄴ. (가)에서는 연료의 연소 과정에서 발생하는 열에너지의 비율이 높기 때문에 에너지 효율이 낮다.`, correct: effA < effB },
+                        { text: `ㄷ. (나)에서는 감속할 때 줄어드는 운동 에너지의 일부를 전기 에너지로 전환하여 재사용한다.`, correct: true }
+                    ]
+                },
+                {
+                    // 문제 3: 같은 효과를 내는데 필요한 에너지
+                    question: `그림은 일반 자동차 (가)와 전기 자동차 (나)의 에너지 효율을 나타낸 것이다.`,
+                    statements: [
+                        { text: `ㄱ. (가)가 (나)보다 에너지 효율이 높다.`, correct: effA > effB },
+                        { text: `ㄴ. 같은 거리를 이동하는 데 필요한 에너지는 (가)가 (나)보다 많다.`, correct: effA < effB },
+                        { text: `ㄷ. (나)는 회생 제동 시스템으로 에너지를 회수할 수 있다.`, correct: true }
+                    ]
+                },
+                {
+                    // 문제 4: 환경 관점
+                    question: `다음은 화석 연료 자동차 (가)와 전기 자동차 (나)의 에너지 효율을 나타낸 것이다.`,
+                    statements: [
+                        { text: `ㄱ. 에너지 손실이 적은 것은 (가)이다.`, correct: effA > effB },
+                        { text: `ㄴ. (가)는 엔진에서 열 손실이 크기 때문에 효율이 낮다.`, correct: effA < effB },
+                        { text: `ㄷ. (나)는 브레이크 작동 시 손실되는 에너지를 전기로 전환할 수 있다.`, correct: true }
+                    ]
+                },
+                {
+                    // 문제 5: 공급 에너지 대비
+                    question: `그림 (가)와 (나)는 각각 일반 자동차와 전기 자동차의 에너지 효율을 비교한 것이다.`,
+                    statements: [
+                        { text: `ㄱ. 공급 에너지 대비 유용한 에너지 비율은 (가)가 (나)보다 높다.`, correct: effA > effB },
+                        { text: `ㄴ. (가)는 연소 과정에서 많은 에너지가 열로 손실된다.`, correct: effA < effB },
+                        { text: `ㄷ. (나)는 감속 시 에너지를 배터리에 저장할 수 있다.`, correct: true }
+                    ]
+                }
             ];
-            
-            // 정답 찾기
-            let correctOptions = [];
-            if (currentProblem.optionA.isCorrect) correctOptions.push('A');
-            if (currentProblem.optionB.isCorrect) correctOptions.push('B');
-            if (currentProblem.optionC.isCorrect) correctOptions.push('C');
-            
-            const correctValue = correctOptions.join('');
-            const correctCombination = allCombinations.find(c => c.value === correctValue);
-            
-            // 정답을 제외한 나머지에서 4개 랜덤 선택
-            const otherCombinations = allCombinations.filter(c => c.value !== correctValue);
-            const shuffled = otherCombinations.sort(() => Math.random() - 0.5);
-            const selectedOthers = shuffled.slice(0, 4);
-            
-            // 정답 포함 5개 조합
-            let finalChoices = [correctCombination, ...selectedOthers];
-            
-            // 랜덤 섞기
-            finalChoices = finalChoices.sort(() => Math.random() - 0.5);
-            
-            // 정답의 인덱스 저장
-            currentProblem.correctIndex = finalChoices.findIndex(c => c.value === correctValue);
-            currentProblem.correctAnswer = correctCombination.text;
-            
-            // 화면에 표시
-            const choicesBox = document.getElementById('choicesBox');
-            choicesBox.innerHTML = '';
-            
-            finalChoices.forEach((choice, index) => {
-                const div = document.createElement('div');
-                div.className = 'choice';
-                div.textContent = `${index + 1}. ${choice.text}`;
-                div.onclick = () => selectChoice(index);
-                choicesBox.appendChild(div);
+
+            // 랜덤하게 문제 선택
+            const selectedProblem = problemTypes[currentQuestion - 1];
+
+            document.getElementById('questionText').innerHTML = `
+                <strong>⚡ 문제 ${currentQuestion} ⚡</strong><br><br>
+                ${selectedProblem.question} 이에 대한 설명으로 옳은 것만을 [보기]에서 있는 대로 고른 것은?
+            `;
+
+            document.getElementById('carInfo').innerHTML = `
+                <div class="car-box">
+                    <strong>🚗 (가) 일반 자동차</strong><br>
+                    화석연료 → 운동에너지<br>
+                    효율: <span style="color: #9d4edd; font-weight: bold;">${effA}%</span>
+                </div>
+                <div class="car-box">
+                    <strong>⚡ (나) 전기 자동차</strong><br>
+                    전기 → 운동에너지<br>
+                    효율: <span style="color: #9d4edd; font-weight: bold;">${effB}%</span>
+                </div>
+            `;
+
+            // 보기 생성
+            let statementsHTML = '';
+            selectedProblem.statements.forEach(stmt => {
+                statementsHTML += `<div class="statement">${stmt.text}</div>`;
             });
-        }
-        
-        function selectChoice(index) {
-            // 이미 정답 확인을 했다면 선택 불가
-            if (document.getElementById('checkBtn').disabled && selectedChoice !== null) {
-                return;
-            }
-            
-            // 이전 선택 해제
-            const choices = document.querySelectorAll('.choice');
-            choices.forEach(choice => {
-                choice.classList.remove('selected');
+            document.getElementById('statementsContainer').innerHTML = statementsHTML;
+
+            // 정답 계산
+            let correctStatements = [];
+            selectedProblem.statements.forEach((stmt, index) => {
+                if (stmt.correct) {
+                    correctStatements.push(['ㄱ', 'ㄴ', 'ㄷ'][index]);
+                }
             });
+
+            window.correctAnswer = correctStatements.sort().join('');
+
+            // 정답 선택지 생성 (매번 다른 조합)
+            let options = [];
             
-            // 새로운 선택
-            choices[index].classList.add('selected');
-            selectedChoice = index;
-            
-            // 정답 확인 버튼 활성화
-            document.getElementById('checkBtn').disabled = false;
+            if (window.correctAnswer === 'ㄱ') {
+                options = [
+                    { text: '① ㄱ', value: 'ㄱ' },
+                    { text: '② ㄴ', value: 'ㄴ' },
+                    { text: '③ ㄷ', value: 'ㄷ' },
+                    { text: '④ ㄱ, ㄴ', value: 'ㄱㄴ' },
+                    { text: '⑤ ㄴ, ㄷ', value: 'ㄴㄷ' }
+                ];
+            } else if (window.correctAnswer === 'ㄴ') {
+                options = [
+                    { text: '① ㄱ', value: 'ㄱ' },
+                    { text: '② ㄴ', value: 'ㄴ' },
+                    { text: '③ ㄷ', value: 'ㄷ' },
+                    { text: '④ ㄱ, ㄷ', value: 'ㄱㄷ' },
+                    { text: '⑤ ㄴ, ㄷ', value: 'ㄴㄷ' }
+                ];
+            } else if (window.correctAnswer === 'ㄷ') {
+                options = [
+                    { text: '① ㄱ', value: 'ㄱ' },
+                    { text: '② ㄴ', value: 'ㄴ' },
+                    { text: '③ ㄷ', value: 'ㄷ' },
+                    { text: '④ ㄱ, ㄴ', value: 'ㄱㄴ' },
+                    { text: '⑤ ㄴ, ㄷ', value: 'ㄴㄷ' }
+                ];
+            } else if (window.correctAnswer === 'ㄱㄷ') {
+                options = [
+                    { text: '① ㄴ', value: 'ㄴ' },
+                    { text: '② ㄷ', value: 'ㄷ' },
+                    { text: '③ ㄱ, ㄴ', value: 'ㄱㄴ' },
+                    { text: '④ ㄱ, ㄷ', value: 'ㄱㄷ' },
+                    { text: '⑤ ㄴ, ㄷ', value: 'ㄴㄷ' }
+                ];
+            } else if (window.correctAnswer === 'ㄴㄷ') {
+                options = [
+                    { text: '① ㄴ', value: 'ㄴ' },
+                    { text: '② ㄷ', value: 'ㄷ' },
+                    { text: '③ ㄱ, ㄴ', value: 'ㄱㄴ' },
+                    { text: '④ ㄱ, ㄷ', value: 'ㄱㄷ' },
+                    { text: '⑤ ㄴ, ㄷ', value: 'ㄴㄷ' }
+                ];
+            } else if (window.correctAnswer === 'ㄱㄴㄷ') {
+                options = [
+                    { text: '① ㄱ, ㄴ', value: 'ㄱㄴ' },
+                    { text: '② ㄱ, ㄷ', value: 'ㄱㄷ' },
+                    { text: '③ ㄴ, ㄷ', value: 'ㄴㄷ' },
+                    { text: '④ ㄱ, ㄴ, ㄷ', value: 'ㄱㄴㄷ' },
+                    { text: '⑤ ㄷ', value: 'ㄷ' }
+                ];
+            }
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => checkAnswer(opt.value);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('currentQ').textContent = currentQuestion;
+            document.getElementById('correctCount').textContent = correctCount;
         }
-        
-        function checkAnswer() {
-            if (selectedChoice === null) return;
-            
-            const choices = document.querySelectorAll('.choice');
-            const resultBox = document.getElementById('resultBox');
-            const explanationBox = document.getElementById('explanationBox');
-            const explanationContent = document.getElementById('explanationContent');
-            
-            // 정답 표시
-            choices[currentProblem.correctIndex].classList.add('correct');
-            
-            if (selectedChoice === currentProblem.correctIndex) {
-                // 정답
-                resultBox.className = 'result-box correct show';
-                resultBox.textContent = '🎉 정답입니다!';
+
+        function checkAnswer(answer) {
+            const isCorrect = answer.split('').sort().join('') === window.correctAnswer.split('').sort().join('');
+
+            if (isCorrect) {
+                correctCount++;
+                showCorrectEffect();
+                castMagic();
             } else {
-                // 오답
-                choices[selectedChoice].classList.add('wrong');
-                resultBox.className = 'result-box wrong show';
-                resultBox.textContent = `❌ 오답입니다. 정답은 ${currentProblem.correctIndex + 1}번입니다.`;
+                showWrongEffect();
             }
-            
-            // 해설 생성
-            let explanation = `<strong>정답: ${currentProblem.correctAnswer}</strong><br><br>`;
-            
-            explanation += `<strong>ㄱ. 에너지 효율 비교</strong><br>`;
-            explanation += `(가)의 효율: ${currentProblem.efficiencyA}%<br>`;
-            explanation += `(나)의 효율: ${currentProblem.efficiencyB}%<br>`;
-            if (currentProblem.efficiencyB > currentProblem.efficiencyA) {
-                explanation += `→ (나)가 (가)보다 효율이 높습니다. ${currentProblem.optionA.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            } else if (currentProblem.efficiencyB < currentProblem.efficiencyA) {
-                explanation += `→ (가)가 (나)보다 효율이 높습니다. ${currentProblem.optionA.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            } else {
-                explanation += `→ 두 자동차의 효율이 같습니다. ${currentProblem.optionA.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            }
-            
-            explanation += `<strong>ㄴ. 열에너지 손실 비교</strong><br>`;
-            explanation += `(가)에서 열로 손실: ${currentProblem.thermalA}%<br>`;
-            explanation += `(나)에서 열로 손실: ${currentProblem.thermalB}%<br>`;
-            if (currentProblem.thermalA > currentProblem.thermalB) {
-                explanation += `→ (가)에서 열 손실이 더 많아 효율이 낮습니다. ${currentProblem.optionB.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            } else if (currentProblem.thermalA < currentProblem.thermalB) {
-                explanation += `→ (나)에서 열 손실이 더 많아 효율이 낮습니다. ${currentProblem.optionB.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            } else {
-                explanation += `→ 두 자동차의 열 손실이 같습니다. ${currentProblem.optionB.isCorrect ? '(참)' : '(거짓)'}<br><br>`;
-            }
-            
-            explanation += `<strong>ㄷ. 에너지 효율의 합</strong><br>`;
-            explanation += `(가)의 효율: ${currentProblem.efficiencyA}%<br>`;
-            explanation += `(나)의 효율: ${currentProblem.efficiencyB}%<br>`;
-            explanation += `효율의 합: ${currentProblem.efficiencyA + currentProblem.efficiencyB}%<br>`;
-            if (currentProblem.efficiencyA + currentProblem.efficiencyB > 100) {
-                explanation += `→ 두 효율의 합이 100%를 넘습니다. ${currentProblem.optionC.isCorrect ? '(참)' : '(거짓)'}`;
-            } else {
-                explanation += `→ 두 효율의 합이 100% 이하입니다. ${currentProblem.optionC.isCorrect ? '(참)' : '(거짓)'}`;
-            }
-            explanationContent.innerHTML = explanation;
-            explanationBox.className = 'explanation show';
-            
-            // 정답 확인 버튼 비활성화
-            document.getElementById('checkBtn').disabled = true;
+
+            setTimeout(() => {
+                if (currentQuestion < 5) {
+                    currentQuestion++;
+                    generateNewProblem();
+                } else {
+                    showResult();
+                }
+            }, 2000);
         }
-        
-        // 이벤트 리스너
-        document.getElementById('checkBtn').addEventListener('click', checkAnswer);
-        document.getElementById('newBtn').addEventListener('click', generateProblem);
-        
-        // 초기 문제 생성
-        generateProblem();
+
+        function showCorrectEffect() {
+            const effect = document.createElement('div');
+            effect.className = 'correct-text';
+            effect.textContent = '정답!';
+            document.body.appendChild(effect);
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        function showWrongEffect() {
+            const x = document.createElement('div');
+            x.className = 'wrong-x';
+            x.textContent = '✗';
+            document.body.appendChild(x);
+            setTimeout(() => x.remove(), 800);
+        }
+
+        function castMagic() {
+            const container = document.getElementById('magicEffect');
+            const intensity = magicIntensity[currentQuestion - 1];
+            const particleCount = Math.floor(50 * intensity);
+
+            // 지팡이에서 나오는 별빛
+            for (let i = 0; i < particleCount; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = '50%';
+                    sparkle.style.top = '30%';
+                    sparkle.style.width = (20 * intensity) + 'px';
+                    sparkle.style.height = (20 * intensity) + 'px';
+                    
+                    const angle = (Math.PI * 2 * i) / particleCount;
+                    const distance = 100 * intensity;
+                    sparkle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                    sparkle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                    
+                    const colors = ['#ffd700', '#ff00ff', '#00ffff', '#ff69b4'];
+                    sparkle.style.background = `radial-gradient(circle, ${colors[i % colors.length]}, transparent)`;
+                    
+                    container.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 1000);
+                }, i * 5);
+            }
+
+            // 하늘에서 떨어지는 별
+            const starCount = Math.floor(15 * intensity);
+            for (let i = 0; i < starCount; i++) {
+                setTimeout(() => {
+                    const star = document.createElement('div');
+                    star.className = 'falling-star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = '-50px';
+                    star.style.width = (3 * intensity) + 'px';
+                    star.style.height = (30 * intensity) + 'px';
+                    container.appendChild(star);
+                    setTimeout(() => star.remove(), 1500);
+                }, i * 100);
+            }
+
+            // 폭죽 효과
+            const fireworkCount = Math.floor(10 * intensity);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    for (let j = 0; j < fireworkCount; j++) {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        firework.style.left = (30 + i * 20) + '%';
+                        firework.style.top = '20%';
+                        firework.style.width = (5 * intensity) + 'px';
+                        firework.style.height = (5 * intensity) + 'px';
+                        
+                        const angle = (Math.PI * 2 * j) / fireworkCount;
+                        const distance = 80 * intensity;
+                        firework.style.setProperty('--fx', Math.cos(angle) * distance + 'px');
+                        firework.style.setProperty('--fy', Math.sin(angle) * distance + 'px');
+                        
+                        const colors = ['#ffd700', '#ff1493', '#00ffff', '#7fff00'];
+                        firework.style.background = colors[j % colors.length];
+                        
+                        container.appendChild(firework);
+                        setTimeout(() => firework.remove(), 1000);
+                    }
+                }, i * 300);
+            }
+
+            // 떠다니는 마법 입자
+            for (let i = 0; i < 20 * intensity; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'magical-particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 3 + 's';
+                    particle.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    container.appendChild(particle);
+                    setTimeout(() => particle.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function showResult() {
+            document.getElementById('gameContainer').style.display = 'none';
+            const resultScreen = document.getElementById('resultScreen');
+            const resultTitle = document.getElementById('resultTitle');
+            
+            resultScreen.style.display = 'flex';
+            document.getElementById('finalScore').textContent = correctCount;
+            
+            if (correctCount === 5) {
+                resultTitle.textContent = '🎉 완벽해요! 마스터 마법사! 🎉';
+            } else if (correctCount >= 3) {
+                resultTitle.textContent = '✨ 훌륭해요! 숙련된 마법사! ✨';
+            } else {
+                resultTitle.textContent = '🌟 잘했어요! 견습 마법사! 🌟';
+            }
+
+            // 결과 화면 파티클
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'magical-particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 3 + 's';
+                    resultScreen.appendChild(particle);
+                }, i * 100);
+            }
+        }
+
+        createStars();
     </script>
 </body>
 </html>

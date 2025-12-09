@@ -1,9 +1,69 @@
-<!DOCTYPE html>
+        function generateNewProblem() {
+            let supplies = [];
+            let produces = [];
+            let efficiencies = [];
+            let isValid = false;
+            
+            // 효율이 모두 다를 때까지 반복
+            while (!isValid) {
+                supplies = [];
+                produces = [];
+                efficiencies = [];
+                
+                // 공급 에너지 3개 생성 (10~100, 10단위, 중복 없음)
+                while (supplies.length < 3) {
+                    const val = Math.floor(Math.random() * 10 + 1) * 10;
+                    if (!supplies.includes(val)) {
+                        supplies.push(val);
+                    }
+                }
+                
+                // 효율 범위를 20%, 40%, 60%로 설정하고 각각 ±10% 변동
+                const efficiencyTargets = [20, 40, 60];
+                // 랜덤하게 섞기
+                for (let i = efficiencyTargets.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [efficiencyTargets[i], efficiencyTargets[j]] = [efficiencyTargets[j], efficiencyTargets[i]];
+                }
+                
+                for (let i = 0; i < 3; i++) {
+                    // 목표 효율에서 ±10% 범위로 변동
+                    const targetEff = efficiencyTargets[i] + Math.floor(Math.random() * 21 - 10);
+                    let produce = Math.round(supplies[i] * targetEff / 100 / 10) * 10; // 10단위로 반올림
+                    
+                    // 생산 에너지가 10~90 범위 내이고 공급보다 작도록 조정
+                    produce = Math.max(10, Math.min(90, produce));
+                    produce = Math.min(produce, supplies[i] - 10);
+                    
+                    // 중복 체크 및 조정
+                    let attempts = 0;
+                    while (produces.includes(produce) && attempts < 50) {
+                        produce = Math.floor(Math.random() * Math.min(9, Math.floor(supplies[i]/10) - 1) + 1) * 10;
+                        attempts++;
+                    }
+                    
+                    produces.push(produce);
+                }
+                
+                // 효율 계산
+                efficiencies = [
+                    parseFloat((produces[0] / supplies[0] * 100).toFixed(1)),
+                    parseFloat((produces[1] / supplies[1] * 100).toFixed(1)),
+                    parseFloat((produces[2] / supplies[2] * 100).toFixed(1))
+                ];
+                
+                // 세 효율이 모두 다른지 확인
+                if (efficiencies[0] !== efficiencies[1] && 
+                    efficiencies[1] !== efficiencies[2] && 
+                    efficiencies[0] !== efficiencies[2]) {
+                    isValid = true;
+                }
+            }<!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 계산 시뮬레이션</title>
+    <title>에너지 효율 학습</title>
     <style>
         * {
             margin: 0;
@@ -15,34 +75,31 @@
             font-family: 'Malgun Gothic', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding: 20px;
-            color: #333;
+            padding: 15px;
         }
         
         .container {
-            max-width: 500px;
+            max-width: 600px;
             margin: 0 auto;
             background: white;
-            border-radius: 20px;
-            padding: 25px;
+            border-radius: 15px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
         }
         
-        h1 {
-            color: #667eea;
-            font-size: 24px;
-            margin-bottom: 10px;
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
             text-align: center;
         }
         
-        .stats-bar {
+        .stats {
             display: flex;
             justify-content: space-around;
             padding: 15px;
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            border-radius: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.3);
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
         }
         
         .stat-item {
@@ -50,648 +107,968 @@
         }
         
         .stat-label {
-            font-size: 11px;
+            font-size: 12px;
             color: #666;
-            margin-bottom: 3px;
+            margin-bottom: 5px;
         }
         
         .stat-value {
             font-size: 20px;
             font-weight: bold;
-            color: #d63031;
+            color: #333;
         }
         
-        .timer {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-            background: #f8f9ff;
-            border-radius: 10px;
-            margin-bottom: 15px;
+        .coin {
+            color: #ffd700;
+            font-size: 24px;
         }
         
-        .timer-value {
-            font-size: 22px;
-            font-weight: bold;
-            color: #667eea;
-            min-width: 60px;
+        .character-display {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px 20px;
             text-align: center;
+            border-bottom: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
         }
         
-        .timer-value.warning {
-            color: #e17055;
-            animation: pulse 0.5s infinite;
+        .character-display:hover {
+            background: linear-gradient(135deg, #fed6e3 0%, #a8edea 100%);
         }
         
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+        .character-container {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
         }
         
-        .problem-section {
-            background: #f8f9ff;
+        .character-body {
+            font-size: 120px;
+            line-height: 1;
+            position: relative;
+        }
+        
+        .character-layer {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 120px;
+        }
+        
+        .hair-layer {
+            top: -20px;
+            font-size: 60px;
+        }
+        
+        .face-layer {
+            top: 20px;
+            font-size: 50px;
+        }
+        
+        .top-layer {
+            top: 60px;
+            font-size: 80px;
+        }
+        
+        .accessory-layer {
+            top: -30px;
+            font-size: 70px;
+        }
+        
+        .shop-btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            margin-top: 10px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .content {
             padding: 20px;
-            border-radius: 12px;
+        }
+        
+        .problem-box {
+            background: #ffffff;
+            border: 2px solid #333;
+            padding: 20px;
             margin-bottom: 20px;
         }
         
-        .problem-text {
-            line-height: 1.8;
-            margin-bottom: 15px;
-            font-size: 15px;
-        }
-        
-        .car-race {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            padding: 20px;
-            background: white;
-            border-radius: 12px;
-        }
-        
-        .car-container {
-            text-align: center;
-            flex: 1;
-        }
-        
-        .car {
-            font-size: 40px;
-            margin: 10px 0;
-            transition: transform 0.3s;
-        }
-        
-        .car.racing {
-            animation: race 2s ease-in-out;
-        }
-        
-        @keyframes race {
-            0% { transform: translateX(0); }
-            50% { transform: translateX(20px) scale(1.2); }
-            100% { transform: translateX(0); }
-        }
-        
-        .energy-bar {
-            width: 100%;
-            height: 25px;
-            background: #e0e0e0;
-            border-radius: 12px;
-            overflow: hidden;
-            margin: 5px 0;
-        }
-        
-        .energy-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #00b894, #00cec9);
-            transition: width 1s ease-out;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 11px;
+        .problem-title {
             font-weight: bold;
-        }
-        
-        .energy-label {
-            font-size: 12px;
-            color: #666;
-            margin-top: 3px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #000;
         }
         
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 15px 0;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
+            margin: 20px 0;
+            background: #fff;
         }
         
-        .data-table th, .data-table td {
+        .data-table th,
+        .data-table td {
+            border: 1px solid #333;
             padding: 12px;
             text-align: center;
-            border: 1px solid #ddd;
+            color: #000;
         }
         
         .data-table th {
-            background: #667eea;
-            color: white;
+            background: #e0e0e0;
             font-weight: bold;
         }
         
-        .choices {
+        .answer-table {
+            width: 100%;
+            border-collapse: collapse;
             margin: 20px 0;
         }
         
-        .choice-item {
-            background: white;
-            border: 2px solid #e0e0e0;
+        .answer-table th,
+        .answer-table td {
+            border: 1px solid #333;
             padding: 15px;
-            margin: 10px 0;
+            text-align: center;
+            color: #000;
+        }
+        
+        .answer-table th {
+            background: #e0e0e0;
+            font-weight: bold;
+        }
+        
+        .clickable-cell {
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 50px;
+        }
+        
+        .clickable-cell:hover {
+            background: #f0f0f0;
+        }
+        
+        .clickable-cell.selected {
+            background: #d0d0d0;
+            font-weight: bold;
+        }
+        
+        .rank-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.3s;
-            font-size: 15px;
         }
         
-        .choice-item:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
-            transform: translateX(5px);
-        }
-        
-        .choice-item.selected {
-            border-color: #667eea;
-            background: #667eea;
+        .btn-new {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
         
-        .buttons {
+        .btn-new:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-check {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-check:active {
+            transform: scale(0.95);
+        }
+        
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-box.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result-box.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .solution {
+            line-height: 1.8;
+            color: #000;
+        }
+        
+        .reward {
+            text-align: center;
+            font-size: 24px;
+            margin-top: 15px;
+            animation: bounce 0.6s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            animation: levelUpAnim 0.5s;
+        }
+        
+        @keyframes levelUpAnim {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .level-up-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+        }
+        
+        /* 모달 스타일 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .gender-selection {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .gender-option {
+            text-align: center;
+            padding: 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .gender-option:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .gender-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .gender-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+        
+        .shop-categories {
             display: flex;
             gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
             margin-top: 20px;
         }
         
-        button {
-            flex: 1;
+        .shop-item {
+            border: 2px solid #ddd;
+            border-radius: 10px;
             padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .shop-item:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .shop-item.owned {
+            background: #f0f4ff;
+            border-color: #667eea;
+        }
+        
+        .shop-item.equipped {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .item-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .item-price {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-top: 5px;
+        }
+        
+        .item-name {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .modal-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             border: none;
             border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .new-problem-btn {
-            background: #667eea;
-            color: white;
-        }
-        
-        .new-problem-btn:hover {
-            background: #5568d3;
-            transform: translateY(-2px);
-        }
-        
-        .submit-btn {
-            background: #10b981;
-            color: white;
-        }
-        
-        .submit-btn:hover {
-            background: #059669;
-            transform: translateY(-2px);
-        }
-        
-        .submit-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-        
-        .result {
             margin-top: 20px;
-            padding: 20px;
-            border-radius: 10px;
-            display: none;
-            animation: slideIn 0.5s ease-out;
         }
         
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
+        .modal-btn:active {
+            transform: scale(0.95);
         }
         
-        .result.correct {
-            background: #d1fae5;
-            border: 2px solid #10b981;
-            display: block;
-        }
-        
-        .result.incorrect {
-            background: #fee2e2;
-            border: 2px solid #ef4444;
-            display: block;
-        }
-        
-        .result-title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        
-        .result.correct .result-title {
-            color: #059669;
-        }
-        
-        .result.incorrect .result-title {
-            color: #dc2626;
-        }
-        
-        .explanation {
-            line-height: 1.6;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        
-        .calculation {
-            background: white;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 8px;
-            font-family: monospace;
-            font-size: 13px;
-        }
-        
-        .firework {
-            position: fixed;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            animation: firework 1s ease-out forwards;
-            pointer-events: none;
-        }
-        
-        @keyframes firework {
-            0% { transform: translate(0, 0) scale(1); opacity: 1; }
-            100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
-        }
-        
-        .combo-popup {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            padding: 30px 50px;
-            border-radius: 20px;
-            font-size: 36px;
-            font-weight: bold;
-            box-shadow: 0 10px 40px rgba(245, 87, 108, 0.5);
-            animation: comboAnim 1s ease-out;
-            pointer-events: none;
-            z-index: 1000;
-        }
-        
-        @keyframes comboAnim {
-            0% { transform: translate(-50%, -50%) scale(0); }
-            50% { transform: translate(-50%, -50%) scale(1.2); }
-            100% { transform: translate(-50%, -50%) scale(0); }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚡ 에너지 효율 레이싱 챌린지</h1>
+        <div class="header">
+            <h1>⚡ 에너지 효율 학습 ⚡</h1>
+            <p style="margin-top: 10px; opacity: 0.9;">문제를 풀고 캐릭터를 꾸며보세요!</p>
+        </div>
         
-        <div class="stats-bar">
-            <div class="stat-item">
-                <div class="stat-label">연속 정답</div>
-                <div class="stat-value" id="comboCount">0 🔥</div>
+        <div class="character-display" onclick="openShop()">
+            <div class="character-container">
+                <div class="character-body" id="characterBody">🧍</div>
+                <div class="character-layer hair-layer" id="hairLayer"></div>
+                <div class="character-layer face-layer" id="faceLayer"></div>
+                <div class="character-layer top-layer" id="topLayer"></div>
+                <div class="character-layer accessory-layer" id="accessoryLayer"></div>
             </div>
-            <div class="stat-item">
-                <div class="stat-label">총 점수</div>
-                <div class="stat-value" id="totalScore">0 ⭐</div>
-            </div>
+            <div class="shop-btn">🛍️ 상점 열기 (클릭)</div>
+        </div>
+        
+        <div class="stats">
             <div class="stat-item">
                 <div class="stat-label">레벨</div>
-                <div class="stat-value" id="levelDisplay">1 🏆</div>
+                <div class="stat-value" id="level">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">정답 수</div>
+                <div class="stat-value" id="correct">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">코인</div>
+                <div class="stat-value"><span class="coin">🪙</span> <span id="coins">0</span></div>
             </div>
         </div>
         
-        <div class="timer">
-            <span>⏱️ 남은 시간:</span>
-            <span class="timer-value" id="timerDisplay">50</span>
-        </div>
-        
-        <div class="problem-section">
-            <div class="problem-text">
-                다음은 전기 자동차 A, B에 공급한 전기 에너지와 바퀴를 움직이는 데 사용한 에너지를 나타낸 것이다.
+        <div class="content">
+            <div class="problem-box">
+                <div class="problem-title">5. 표는 에너지 생산 방식 (가), (나), (다)에서 공급된 에너지와 생산 에너지를 나타낸 것이다.</div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>에너지 생산 방식</th>
+                            <th>공급된 에너지 (MJ)</th>
+                            <th>생산 에너지 (MJ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>(가)</td>
+                            <td id="energy-a-supply">60</td>
+                            <td id="energy-a-produce">18</td>
+                        </tr>
+                        <tr>
+                            <td>(나)</td>
+                            <td id="energy-b-supply">80</td>
+                            <td id="energy-b-produce">32</td>
+                        </tr>
+                        <tr>
+                            <td>(다)</td>
+                            <td id="energy-c-supply">50</td>
+                            <td id="energy-c-produce">20</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p style="margin-top: 15px; color: #000;">에너지 효율이 높은 것부터 순서대로 나열하시오.</p>
+                
+                <table class="answer-table">
+                    <thead>
+                        <tr>
+                            <th>1순위 (가장 높음)</th>
+                            <th>2순위</th>
+                            <th>3순위 (가장 낮음)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="clickable-cell" data-rank="1">
+                                <span class="rank-number"></span>
+                            </td>
+                            <td class="clickable-cell" data-rank="2">
+                                <span class="rank-number"></span>
+                            </td>
+                            <td class="clickable-cell" data-rank="3">
+                                <span class="rank-number"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p style="font-size: 14px; color: #666; margin-top: 10px;">※ 표의 빈 칸을 클릭하여 (가), (나), (다)를 순서대로 배치하세요.</p>
             </div>
             
-            <div class="car-race">
-                <div class="car-container">
-                    <div class="car" id="carA">🚗</div>
-                    <div>자동차 A</div>
-                    <div class="energy-bar">
-                        <div class="energy-fill" id="energyBarA" style="width: 0%"></div>
-                    </div>
-                    <div class="energy-label" id="energyLabelA"></div>
+            <div class="button-group">
+                <button class="btn btn-new" onclick="generateNewProblem()">🔄 새 문제</button>
+                <button class="btn btn-check" onclick="checkAnswer()">✓ 정답 확인</button>
+            </div>
+            
+            <div class="result-box" id="result"></div>
+        </div>
+    </div>
+    
+    <div class="level-up" id="levelUp">
+        <div class="level-up-text">🎉 레벨 업! 🎉</div>
+    </div>
+    
+    <!-- 성별 선택 모달 -->
+    <div class="modal" id="genderModal" style="display: flex;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">캐릭터 선택</div>
+                <p style="color: #666;">당신의 캐릭터를 선택해주세요!</p>
+            </div>
+            
+            <div class="gender-selection">
+                <div class="gender-option" onclick="selectGender('female')">
+                    <div class="gender-icon">👩</div>
+                    <div>여자</div>
                 </div>
-                <div class="car-container">
-                    <div class="car" id="carB">🚙</div>
-                    <div>자동차 B</div>
-                    <div class="energy-bar">
-                        <div class="energy-fill" id="energyBarB" style="width: 0%"></div>
-                    </div>
-                    <div class="energy-label" id="energyLabelB"></div>
+                <div class="gender-option" onclick="selectGender('male')">
+                    <div class="gender-icon">👨</div>
+                    <div>남자</div>
                 </div>
             </div>
             
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>자동차</th>
-                        <th>공급 에너지(J)</th>
-                        <th>사용 에너지(J)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>A</td>
-                        <td id="energyA"></td>
-                        <td id="usedA"></td>
-                    </tr>
-                    <tr>
-                        <td>B</td>
-                        <td id="energyB"></td>
-                        <td id="usedB"></td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="problem-text">
-                <strong>&lt; 보기 &gt;</strong><br>
-                <span id="option1"></span><br>
-                <span id="option2"></span><br>
-                <span id="option3"></span>
+            <button class="modal-btn" onclick="startGame()" id="startBtn" disabled style="opacity: 0.5;">시작하기</button>
+        </div>
+    </div>
+    
+    <!-- 상점 모달 -->
+    <div class="modal" id="shopModal" style="display: none;">
+        <div class="modal-content" style="position: relative;">
+            <span class="close-btn" onclick="closeShop()">✕</span>
+            <div class="modal-header">
+                <div class="modal-title">🛍️ 상점</div>
+                <p style="color: #666;">코인: <span style="color: #ffd700; font-weight: bold;" id="shopCoins">0</span> 🪙</p>
             </div>
+            
+            <div class="shop-categories">
+                <button class="category-btn active" onclick="showCategory('hair')">💇 헤어</button>
+                <button class="category-btn" onclick="showCategory('face')">😊 얼굴</button>
+                <button class="category-btn" onclick="showCategory('top')">👕 상의</button>
+                <button class="category-btn" onclick="showCategory('accessory')">✨ 악세서리</button>
+            </div>
+            
+            <div class="shop-items" id="shopItems"></div>
         </div>
-        
-        <div class="choices" id="choicesContainer"></div>
-        
-        <div class="buttons">
-            <button class="new-problem-btn" onclick="newProblem()">🔄 새문제</button>
-            <button class="submit-btn" id="submitBtn" onclick="checkAnswer()" disabled>정답 확인</button>
-        </div>
-        
-        <div class="result" id="result"></div>
     </div>
     
     <script>
-        let currentAnswer = null;
-        let selectedChoice = null;
-        let problemData = {};
-        let gameStats = { combo: 0, score: 0, level: 1, total: 0 };
-        let timerInterval = null;
-        let timeLeft = 50;
+        let currentProblem = {};
+        let userAnswer = ['', '', ''];
+        let stats = {
+            level: 1,
+            correct: 0,
+            coins: 0
+        };
         
-        function randomVal(min, max, step) {
-            return min + Math.floor(Math.random() * ((max - min) / step + 1)) * step;
+        let character = {
+            gender: null,
+            items: {
+                hair: null,
+                face: null,
+                top: null,
+                accessory: null
+            },
+            inventory: []
+        };
+        
+        const shopData = {
+            hair: [
+                { id: 'hair1', name: '단발머리', icon: '💇', price: 30 },
+                { id: 'hair2', name: '긴머리', icon: '💇‍♀️', price: 30 },
+                { id: 'hair3', name: '웨이브', icon: '🌊', price: 40 },
+                { id: 'hair4', name: '포니테일', icon: '🎀', price: 40 },
+                { id: 'hair5', name: '곱슬머리', icon: '🦱', price: 50 },
+                { id: 'hair6', name: '스포츠컷', icon: '✂️', price: 30 },
+                { id: 'hair7', name: '염색머리', icon: '🎨', price: 50 },
+                { id: 'hair8', name: '반묶음', icon: '🎀', price: 40 },
+                { id: 'hair9', name: '삭발', icon: '🙃', price: 30 },
+                { id: 'hair10', name: '레인보우', icon: '🌈', price: 60 }
+            ],
+            face: [
+                { id: 'face1', name: '선글라스', icon: '🕶️', price: 30 },
+                { id: 'face2', name: '안경', icon: '👓', price: 30 },
+                { id: 'face3', name: '마스크', icon: '😷', price: 30 },
+                { id: 'face4', name: '하트눈', icon: '😍', price: 40 },
+                { id: 'face5', name: '별눈', icon: '🤩', price: 40 },
+                { id: 'face6', name: '웃음', icon: '😊', price: 30 },
+                { id: 'face7', name: '윙크', icon: '😉', price: 40 },
+                { id: 'face8', name: '쿨', icon: '😎', price: 50 },
+                { id: 'face9', name: '천사', icon: '😇', price: 50 },
+                { id: 'face10', name: '악마', icon: '😈', price: 60 }
+            ],
+            top: [
+                { id: 'top1', name: '티셔츠', icon: '👕', price: 30 },
+                { id: 'top2', name: '후드티', icon: '🧥', price: 40 },
+                { id: 'top3', name: '정장', icon: '👔', price: 50 },
+                { id: 'top4', name: '드레스', icon: '👗', price: 50 },
+                { id: 'top5', name: '조끼', icon: '🦺', price: 40 },
+                { id: 'top6', name: '코트', icon: '🧥', price: 50 },
+                { id: 'top7', name: '가죽자켓', icon: '🧥', price: 50 },
+                { id: 'top8', name: '스웨터', icon: '🧶', price: 40 },
+                { id: 'top9', name: '비키니', icon: '👙', price: 30 },
+                { id: 'top10', name: '우주복', icon: '👨‍🚀', price: 60 }
+            ],
+            accessory: [
+                { id: 'acc1', name: '모자', icon: '🎩', price: 30 },
+                { id: 'acc2', name: '왕관', icon: '👑', price: 60 },
+                { id: 'acc3', name: '목걸이', icon: '📿', price: 40 },
+                { id: 'acc4', name: '가방', icon: '👜', price: 40 },
+                { id: 'acc5', name: '시계', icon: '⌚', price: 50 },
+                { id: 'acc6', name: '반지', icon: '💍', price: 50 },
+                { id: 'acc7', name: '귀걸이', icon: '💎', price: 40 },
+                { id: 'acc8', name: '스카프', icon: '🧣', price: 30 },
+                { id: 'acc9', name: '배낭', icon: '🎒', price: 40 },
+                { id: 'acc10', name: '날개', icon: '🦋', price: 60 }
+            ]
+        };
+        
+        function selectGender(gender) {
+            character.gender = gender;
+            document.querySelectorAll('.gender-option').forEach(el => el.classList.remove('selected'));
+            event.target.closest('.gender-option').classList.add('selected');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('startBtn').style.opacity = '1';
         }
         
-        function startTimer() {
-            clearInterval(timerInterval);
-            timeLeft = 50;
-            document.getElementById('timerDisplay').textContent = timeLeft;
+        function startGame() {
+            if (!character.gender) return;
+            document.getElementById('genderModal').style.display = 'none';
+            updateCharacterDisplay();
+            generateNewProblem();
+        }
+        
+        function updateCharacterDisplay() {
+            const body = character.gender === 'female' ? '🧍‍♀️' : '🧍‍♂️';
+            document.getElementById('characterBody').textContent = body;
             
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                document.getElementById('timerDisplay').textContent = timeLeft;
-                
-                if (timeLeft <= 10) {
-                    document.getElementById('timerDisplay').classList.add('warning');
-                } else {
-                    document.getElementById('timerDisplay').classList.remove('warning');
-                }
-                
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    gameStats.combo = 0;
-                    updateStats();
-                    alert('⏰ 시간 초과! 콤보 초기화!');
-                    newProblem();
-                }
-            }, 1000);
-        }
-        
-        function createFireworks(x, y) {
-            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7'];
-            for (let i = 0; i < 15; i++) {
-                const fw = document.createElement('div');
-                fw.className = 'firework';
-                fw.style.left = x + 'px';
-                fw.style.top = y + 'px';
-                fw.style.background = colors[Math.floor(Math.random() * colors.length)];
-                
-                const angle = (Math.PI * 2 * i) / 15;
-                const dist = 100 + Math.random() * 50;
-                fw.style.setProperty('--x', Math.cos(angle) * dist + 'px');
-                fw.style.setProperty('--y', Math.sin(angle) * dist + 'px');
-                
-                document.body.appendChild(fw);
-                setTimeout(() => fw.remove(), 1000);
+            // 각 레이어 업데이트
+            document.getElementById('hairLayer').textContent = '';
+            document.getElementById('faceLayer').textContent = '';
+            document.getElementById('topLayer').textContent = '';
+            document.getElementById('accessoryLayer').textContent = '';
+            
+            if (character.items.hair) {
+                const item = findItemById(character.items.hair);
+                if (item) document.getElementById('hairLayer').textContent = item.icon;
+            }
+            
+            if (character.items.face) {
+                const item = findItemById(character.items.face);
+                if (item) document.getElementById('faceLayer').textContent = item.icon;
+            }
+            
+            if (character.items.top) {
+                const item = findItemById(character.items.top);
+                if (item) document.getElementById('topLayer').textContent = item.icon;
+            }
+            
+            if (character.items.accessory) {
+                const item = findItemById(character.items.accessory);
+                if (item) document.getElementById('accessoryLayer').textContent = item.icon;
             }
         }
         
-        function showCombo(combo) {
-            const popup = document.createElement('div');
-            popup.className = 'combo-popup';
-            popup.textContent = combo + ' COMBO! 🔥';
-            document.body.appendChild(popup);
-            setTimeout(() => popup.remove(), 1000);
-        }
-        
-        function updateStats() {
-            document.getElementById('comboCount').textContent = gameStats.combo + ' 🔥';
-            document.getElementById('totalScore').textContent = gameStats.score + ' ⭐';
-            document.getElementById('levelDisplay').textContent = gameStats.level + ' 🏆';
-        }
-        
-        function animateCars() {
-            document.getElementById('carA').classList.add('racing');
-            document.getElementById('carB').classList.add('racing');
-            setTimeout(() => {
-                document.getElementById('carA').classList.remove('racing');
-                document.getElementById('carB').classList.remove('racing');
-            }, 2000);
-        }
-        
-        function newProblem() {
-            startTimer();
-            animateCars();
-            
-            const energyA = randomVal(50, 100, 5);
-            const energyB = randomVal(50, 100, 5);
-            const effA = randomVal(30, 80, 5) / 100;
-            const effB = randomVal(30, 80, 5) / 100;
-            const usedA = Math.round(energyA * effA / 5) * 5;
-            const usedB = Math.round(energyB * effB / 5) * 5;
-            
-            problemData = { energyA, energyB, usedA, usedB };
-            
-            document.getElementById('energyA').textContent = energyA;
-            document.getElementById('energyB').textContent = energyB;
-            document.getElementById('usedA').textContent = usedA;
-            document.getElementById('usedB').textContent = usedB;
-            
-            setTimeout(() => {
-                const pA = (usedA / energyA * 100).toFixed(0);
-                const pB = (usedB / energyB * 100).toFixed(0);
-                
-                document.getElementById('energyBarA').style.width = pA + '%';
-                document.getElementById('energyBarA').textContent = '';
-                document.getElementById('energyLabelA').textContent = '효율: ?%';
-                
-                document.getElementById('energyBarB').style.width = pB + '%';
-                document.getElementById('energyBarB').textContent = '';
-                document.getElementById('energyLabelB').textContent = '효율: ?%';
-                
-                problemData.effA = pA;
-                problemData.effB = pB;
-            }, 100);
-            
-            const ratioA = usedA / energyA;
-            const ratioB = usedB / energyB;
-            const s1 = ratioB > ratioA;
-            const s2 = (energyA - usedA) > (energyB - usedB);
-            const s3 = ratioA > ratioB;
-            
-            const opts = [
-                { text: '에너지 효율은 B가 A보다 크다.', isTrue: s1 },
-                { text: '에너지 효율은 A가 B보다 크다.', isTrue: !s1 },
-                { text: '공급한 전기 에너지가 같을 때 버려지는 열에너지는 A가 B보다 많다.', isTrue: s2 },
-                { text: '공급한 전기 에너지가 같을 때 버려지는 열에너지는 B가 A보다 많다.', isTrue: !s2 },
-                { text: '바퀴를 움직이는 에너지가 같을 때 공급된 전기 에너지의 양은 A가 B보다 적다.', isTrue: s3 },
-                { text: '바퀴를 움직이는 에너지가 같을 때 공급된 전기 에너지의 양은 B가 A보다 적다.', isTrue: !s3 }
-            ];
-            
-            const trueOpts = opts.filter(o => o.isTrue);
-            const falseOpts = opts.filter(o => !o.isTrue);
-            
-            const shuffle = arr => arr.sort(() => Math.random() - 0.5);
-            
-            let selected = [];
-            if (Math.random() > 0.5 && trueOpts.length >= 2) {
-                selected = [trueOpts[0], trueOpts[1], falseOpts[0]];
-            } else {
-                selected = [trueOpts[0], falseOpts[0], falseOpts[1]];
+        function findItemById(id) {
+            for (let category in shopData) {
+                const item = shopData[category].find(i => i.id === id);
+                if (item) return item;
             }
-            selected = shuffle(selected);
+            return null;
+        }
+        
+        function openShop() {
+            document.getElementById('shopModal').style.display = 'flex';
+            document.getElementById('shopCoins').textContent = stats.coins;
+            showCategory('hair');
+        }
+        
+        function closeShop() {
+            document.getElementById('shopModal').style.display = 'none';
+        }
+        
+        function showCategory(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
             
-            document.getElementById('option1').textContent = 'ㄱ. ' + selected[0].text;
-            document.getElementById('option2').textContent = 'ㄴ. ' + selected[1].text;
-            document.getElementById('option3').textContent = 'ㄷ. ' + selected[2].text;
+            const itemsContainer = document.getElementById('shopItems');
+            itemsContainer.innerHTML = '';
             
-            const trueKeys = [];
-            if (selected[0].isTrue) trueKeys.push('ㄱ');
-            if (selected[1].isTrue) trueKeys.push('ㄴ');
-            if (selected[2].isTrue) trueKeys.push('ㄷ');
-            
-            problemData.selected = selected;
-            problemData.trueKeys = trueKeys.join(', ');
-            
-            const combos = [
-                ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄴ, ㄷ'],
-                ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄷ', 'ㄴ, ㄷ'],
-                ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ'],
-                ['ㄱ', 'ㄴ', 'ㄱ, ㄴ', 'ㄱ, ㄴ, ㄷ', 'ㄴ, ㄷ'],
-                ['ㄱ', 'ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄷ', 'ㄱ, ㄴ, ㄷ'],
-                ['ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄱ, ㄴ, ㄷ']
-            ];
-            
-            const combo = combos[Math.floor(Math.random() * combos.length)];
-            problemData.combo = combo;
-            
-            const html = combo.map((c, i) => 
-                '<div class="choice-item" data-answer="' + (i + 1) + '">' + 
-                ['①', '②', '③', '④', '⑤'][i] + ' ' + c + '</div>'
-            ).join('');
-            
-            document.getElementById('choicesContainer').innerHTML = html;
-            
-            currentAnswer = combo.indexOf(problemData.trueKeys) + 1;
-            if (currentAnswer === 0) currentAnswer = 1;
-            
-            selectedChoice = null;
-            document.getElementById('submitBtn').disabled = true;
-            document.getElementById('result').style.display = 'none';
-            
-            document.querySelectorAll('.choice-item').forEach(item => {
-                item.addEventListener('click', function() {
-                    const ans = parseInt(this.dataset.answer);
-                    if (selectedChoice === ans) {
-                        this.classList.remove('selected');
-                        selectedChoice = null;
-                        document.getElementById('submitBtn').disabled = true;
-                    } else {
-                        document.querySelectorAll('.choice-item').forEach(i => i.classList.remove('selected'));
-                        this.classList.add('selected');
-                        selectedChoice = ans;
-                        document.getElementById('submitBtn').disabled = false;
-                    }
-                    document.getElementById('result').style.display = 'none';
-                });
+            shopData[category].forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                
+                const owned = character.inventory.includes(item.id);
+                const equipped = character.items[category] === item.id;
+                
+                if (equipped) div.classList.add('equipped');
+                else if (owned) div.classList.add('owned');
+                
+                div.innerHTML = `
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">${owned ? (equipped ? '착용중' : '보유중') : item.price + ' 🪙'}</div>
+                `;
+                
+                div.onclick = () => buyOrEquipItem(item, category, owned, equipped);
+                itemsContainer.appendChild(div);
             });
         }
         
-        function checkAnswer() {
-            clearInterval(timerInterval);
-            const result = document.getElementById('result');
-            const correct = selectedChoice === currentAnswer;
-            
-            result.className = 'result ' + (correct ? 'correct' : 'incorrect');
-            
-            if (correct) {
-                gameStats.combo++;
-                gameStats.total++;
-                const pts = 100 + (gameStats.combo - 1) * 50 + timeLeft * 2;
-                gameStats.score += pts;
-                gameStats.level = Math.floor(gameStats.total / 3) + 1;
-                updateStats();
-                
-                document.getElementById('energyBarA').textContent = problemData.effA + '%';
-                document.getElementById('energyLabelA').textContent = '효율: ' + problemData.effA + '%';
-                document.getElementById('energyBarB').textContent = problemData.effB + '%';
-                document.getElementById('energyLabelB').textContent = '효율: ' + problemData.effB + '%';
-                
-                for (let i = 0; i < 3; i++) {
-                    setTimeout(() => createFireworks(
-                        Math.random() * window.innerWidth,
-                        Math.random() * window.innerHeight
-                    ), i * 200);
-                }
-                
-                if (gameStats.combo >= 3) showCombo(gameStats.combo);
-                
-                result.innerHTML = '<div class="result-title">✅ 정답입니다! 🎉</div>' +
-                    '<div class="explanation">획득: <strong>+' + pts + '점</strong> ⭐<br>' +
-                    '<div class="calculation">A 효율: ' + problemData.effA + '% | B 효율: ' + problemData.effB + '%</div>' +
-                    (gameStats.combo >= 3 ? '<strong style="color:#e17055">🔥 ' + gameStats.combo + ' COMBO!</strong><br>' : '') +
-                    '훌륭합니다! 💪</div>';
+        function buyOrEquipItem(item, category, owned, equipped) {
+            if (equipped) {
+                // 착용 해제
+                character.items[category] = null;
+                updateCharacterDisplay();
+                showCategory(category);
+            } else if (owned) {
+                // 착용
+                character.items[category] = item.id;
+                updateCharacterDisplay();
+                showCategory(category);
             } else {
-                gameStats.combo = 0;
-                updateStats();
-                
-                document.getElementById('energyBarA').textContent = problemData.effA + '%';
-                document.getElementById('energyLabelA').textContent = '효율: ' + problemData.effA + '%';
-                document.getElementById('energyBarB').textContent = problemData.effB + '%';
-                document.getElementById('energyLabelB').textContent = '효율: ' + problemData.effB + '%';
-                
-                const ans = problemData.combo[currentAnswer - 1];
-                const wasteA = problemData.energyA - problemData.usedA;
-                const wasteB = problemData.energyB - problemData.usedB;
-                
-                result.innerHTML = '<div class="result-title">❌ 틀렸습니다</div>' +
-                    '<div class="explanation">콤보 초기화 😢<br><br>' +
-                    '<strong>정답: ' + ans + '</strong><br><br>' +
-                    '<div class="calculation">' +
-                    'A 효율: (' + problemData.usedA + ' ÷ ' + problemData.energyA + ') × 100 = ' + problemData.effA + '%<br>' +
-                    'B 효율: (' + problemData.usedB + ' ÷ ' + problemData.energyB + ') × 100 = ' + problemData.effB + '%<br>' +
-                    'A 버림: ' + wasteA + 'J | B 버림: ' + wasteB + 'J' +
-                    '</div><br>' +
-                    '<strong>각 보기:</strong><br>' +
-                    'ㄱ. ' + (problemData.selected[0].isTrue ? '✅ 참' : '❌ 거짓') + '<br>' +
-                    'ㄴ. ' + (problemData.selected[1].isTrue ? '✅ 참' : '❌ 거짓') + '<br>' +
-                    'ㄷ. ' + (problemData.selected[2].isTrue ? '✅ 참' : '❌ 거짓') + '</div>';
+                // 구매
+                if (stats.coins >= item.price) {
+                    stats.coins -= item.price;
+                    character.inventory.push(item.id);
+                    character.items[category] = item.id;
+                    updateStats();
+                    updateCharacterDisplay();
+                    document.getElementById('shopCoins').textContent = stats.coins;
+                    showCategory(category);
+                } else {
+                    alert(`코인이 부족합니다! (필요: ${item.price}🪙, 보유: ${stats.coins}🪙)`);
+                }
             }
-            
-            result.style.display = 'block';
         }
         
-        newProblem();
+        function generateNewProblem() {
+            let supplies = [];
+            let produces = [];
+            let efficiencies = [];
+            
+            // 확실히 다른 효율을 만들기 위한 로직
+            // 공급 에너지 3개 생성 (10~100, 10단위, 중복 없음)
+            while (supplies.length < 3) {
+                const val = Math.floor(Math.random() * 10 + 1) * 10;
+                if (!supplies.includes(val)) {
+                    supplies.push(val);
+                }
+            }
+            
+            // 생산 에너지를 효율이 다르게 나오도록 생성
+            // 효율 범위를 20%, 40%, 60%로 설정하고 각각 ±10% 변동
+            const efficiencyTargets = [20, 40, 60];
+            // 랜덤하게 섞기
+            for (let i = efficiencyTargets.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [efficiencyTargets[i], efficiencyTargets[j]] = [efficiencyTargets[j], efficiencyTargets[i]];
+            }
+            
+            for (let i = 0; i < 3; i++) {
+                // 목표 효율에서 ±10% 범위로 변동
+                const targetEff = efficiencyTargets[i] + Math.floor(Math.random() * 21 - 10);
+                let produce = Math.round(supplies[i] * targetEff / 100 / 10) * 10; // 10단위로 반올림
+                
+                // 생산 에너지가 10~90 범위 내이고 공급보다 작도록 조정
+                produce = Math.max(10, Math.min(90, produce));
+                produce = Math.min(produce, supplies[i] - 10);
+                
+                // 중복 체크 및 조정
+                while (produces.includes(produce)) {
+                    produce = produce + 10;
+                    if (produce > supplies[i] - 10 || produce > 90) {
+                        produce = Math.floor(Math.random() * 9 + 1) * 10;
+                    }
+                }
+                
+                produces.push(produce);
+            }
+            
+            // 효율 계산
+            efficiencies = [
+                parseFloat((produces[0] / supplies[0] * 100).toFixed(1)),
+                parseFloat((produces[1] / supplies[1] * 100).toFixed(1)),
+                parseFloat((produces[2] / supplies[2] * 100).toFixed(1))
+            ];
+            
+            currentProblem = {
+                a: { supply: supplies[0], produce: produces[0] },
+                b: { supply: supplies[1], produce: produces[1] },
+                c: { supply: supplies[2], produce: produces[2] }
+            };
+            
+            const effMap = {
+                a: efficiencies[0].toFixed(1),
+                b: efficiencies[1].toFixed(1),
+                c: efficiencies[2].toFixed(1)
+            };
+            
+            const sorted = Object.entries(effMap)
+                .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))
+                .map(item => {
+                    const map = { 'a': '가', 'b': '나', 'c': '다' };
+                    return `(${map[item[0]]})`;
+                });
+            
+            currentProblem.correctAnswer = sorted;
+            currentProblem.efficiencies = {
+                가: effMap.a,
+                나: effMap.b,
+                다: effMap.c
+            };
+            
+            document.getElementById('energy-a-supply').textContent = supplies[0];
+            document.getElementById('energy-a-produce').textContent = produces[0];
+            document.getElementById('energy-b-supply').textContent = supplies[1];
+            document.getElementById('energy-b-produce').textContent = produces[1];
+            document.getElementById('energy-c-supply').textContent = supplies[2];
+            document.getElementById('energy-c-produce').textContent = produces[2];
+            
+            userAnswer = ['', '', ''];
+            document.querySelectorAll('.clickable-cell').forEach(cell => {
+                cell.classList.remove('selected');
+                cell.querySelector('.rank-number').textContent = '';
+            });
+            
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        document.querySelectorAll('.clickable-cell').forEach(cell => {
+            cell.addEventListener('click', function() {
+                const options = ['(가)', '(나)', '(다)'];
+                const rank = parseInt(this.dataset.rank) - 1;
+                const currentValue = userAnswer[rank];
+                
+                let currentIndex = options.indexOf(currentValue);
+                let nextIndex = (currentIndex + 1) % (options.length + 1);
+                
+                if (nextIndex === options.length) {
+                    userAnswer[rank] = '';
+                    this.classList.remove('selected');
+                    this.querySelector('.rank-number').textContent = '';
+                } else {
+                    userAnswer[rank] = options[nextIndex];
+                    this.classList.add('selected');
+                    this.querySelector('.rank-number').textContent = options[nextIndex];
+                }
+            });
+        });
+        
+        function checkAnswer() {
+            if (userAnswer.some(a => a === '')) {
+                alert('모든 순위를 선택해주세요!');
+                return;
+            }
+            
+            const resultBox = document.getElementById('result');
+            const isCorrect = JSON.stringify(userAnswer) === JSON.stringify(currentProblem.correctAnswer);
+            
+            let resultHTML = '';
+            
+            if (isCorrect) {
+                stats.correct++;
+                const reward = stats.level * 10;
+                stats.coins += reward;
+                
+                resultBox.className = 'result-box correct';
+                resultHTML = `
+                    <div class="result-title">✅ 정답입니다!</div>
+                    <div class="solution">
+                        <strong>풀이:</strong><br><br>
+                        에너지 효율 = (생산 에너지 / 공급된 에너지) × 100%<br><br>
+                        (가): ${currentProblem.a.produce} ÷ ${currentProblem.a.supply} × 100 = ${currentProblem.efficiencies.가}%<br>
+                        (나): ${currentProblem.b.produce} ÷ ${currentProblem.b.supply} × 100 = ${currentProblem.efficiencies.나}%<br>
+                        (다): ${currentProblem.c.produce} ÷ ${currentProblem.c.supply} × 100 = ${currentProblem.efficiencies.다}%<br><br>
+                        따라서 효율이 높은 순서는 <strong>${currentProblem.correctAnswer.join(' > ')}</strong>입니다.
+                    </div>
+                    <div class="reward">🎁 +${reward} 코인 획득!</div>
+                `;
+                
+                if (stats.correct % 5 === 0) {
+                    stats.level++;
+                    showLevelUp();
+                }
+            } else {
+                resultBox.className = 'result-box incorrect';
+                resultHTML = `
+                    <div class="result-title">❌ 오답입니다</div>
+                    <div class="solution">
+                        <strong>정답:</strong> ${currentProblem.correctAnswer.join(' > ')}<br><br>
+                        <strong>풀이:</strong><br><br>
+                        에너지 효율 = (생산 에너지 / 공급된 에너지) × 100%<br><br>
+                        (가): ${currentProblem.a.produce} ÷ ${currentProblem.a.supply} × 100 = ${currentProblem.efficiencies.가}%<br>
+                        (나): ${currentProblem.b.produce} ÷ ${currentProblem.b.supply} × 100 = ${currentProblem.efficiencies.나}%<br>
+                        (다): ${currentProblem.c.produce} ÷ ${currentProblem.c.supply} × 100 = ${currentProblem.efficiencies.다}%<br><br>
+                        효율이 높을수록 같은 에너지로 더 많은 에너지를 생산할 수 있습니다.
+                    </div>
+                `;
+            }
+            
+            resultBox.innerHTML = resultHTML;
+            resultBox.style.display = 'block';
+            updateStats();
+        }
+        
+        function updateStats() {
+            document.getElementById('level').textContent = stats.level;
+            document.getElementById('correct').textContent = stats.correct;
+            document.getElementById('coins').textContent = stats.coins;
+        }
+        
+        function showLevelUp() {
+            const levelUpDiv = document.getElementById('levelUp');
+            levelUpDiv.querySelector('.level-up-text').textContent = `🎉 레벨 ${stats.level} 달성! 🎉`;
+            levelUpDiv.style.display = 'block';
+            setTimeout(() => {
+                levelUpDiv.style.display = 'none';
+            }, 2000);
+        }
     </script>
 </body>
 </html>

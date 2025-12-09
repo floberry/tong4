@@ -3,35 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 비교 시뮬레이션</title>
+    <title>통합과학 에너지 문제 연습</title>
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
         
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #f5f5f5;
             min-height: 100vh;
             padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
         }
         
         .container {
+            max-width: 600px;
+            margin: 0 auto;
             background: white;
-            border-radius: 20px;
+            border-radius: 5px;
             padding: 25px;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         
         h1 {
-            color: #667eea;
+            color: #333;
             text-align: center;
             margin-bottom: 10px;
             font-size: 24px;
@@ -40,541 +37,356 @@
         .subtitle {
             text-align: center;
             color: #666;
-            margin-bottom: 25px;
             font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .problem-box {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .problem-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        
+        th {
+            background: #555;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .question {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 3px;
+            font-size: 15px;
             line-height: 1.6;
         }
         
-        .new-problem-btn {
-            width: 100%;
+        .options {
+            margin-top: 20px;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 3px;
             padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 25px;
-            transition: transform 0.2s;
-        }
-        
-        .new-problem-btn:active {
-            transform: scale(0.98);
-        }
-        
-        .cars-container {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-        
-        .car-card {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 20px;
-            border: 3px solid #dee2e6;
-        }
-        
-        .car-type {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        .car-icon {
-            font-size: 32px;
-        }
-        
-        .car-label {
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-        }
-        
-        .energy-info {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        
-        .energy-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 12px;
-            background: white;
-            border-radius: 8px;
-        }
-        
-        .energy-label {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .energy-value {
-            font-weight: bold;
-            color: #333;
-            font-size: 16px;
-        }
-        
-        .calculation-section {
-            background: #fff9e6;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .calculation-title {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 16px;
-            text-align: center;
-        }
-        
-        .calculation-item {
-            background: white;
-            padding: 12px;
-            border-radius: 10px;
             margin-bottom: 10px;
-        }
-        
-        .calculation-label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        
-        .calculation-input {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #dee2e6;
-            border-radius: 8px;
-            font-size: 16px;
-            text-align: center;
-            font-weight: bold;
-        }
-        
-        .calculation-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .answer-section {
-            background: #f0f4ff;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .answer-label {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 16px;
-            text-align: center;
-        }
-        
-        .answer-buttons {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        .car-btn {
-            padding: 15px;
-            background: white;
-            border: 2px solid #dee2e6;
-            border-radius: 10px;
-            font-size: 18px;
-            font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
+            font-size: 15px;
         }
         
-        .car-btn:active {
-            transform: scale(0.95);
+        .option:hover {
+            border-color: #666;
+            background: #f5f5f5;
         }
         
-        .car-btn.selected {
-            background: #667eea;
+        .option.selected {
+            background: #333;
             color: white;
-            border-color: #667eea;
-        }
-        
-        .order-display {
-            background: white;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            font-size: 20px;
-            font-weight: bold;
-            color: #667eea;
-            min-height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border-color: #333;
         }
         
         .button-group {
             display: flex;
             gap: 10px;
+            margin-top: 20px;
         }
         
-        .reset-btn, .check-btn {
+        button {
             flex: 1;
             padding: 15px;
             border: none;
-            border-radius: 12px;
+            border-radius: 3px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
         
-        .reset-btn {
-            background: #ff6b6b;
+        .new-btn {
+            background: #666;
             color: white;
         }
         
-        .reset-btn:active {
-            transform: scale(0.98);
+        .new-btn:hover {
+            background: #555;
         }
         
         .check-btn {
-            background: #51cf66;
+            background: #333;
             color: white;
         }
         
-        .check-btn:active {
-            transform: scale(0.98);
+        .check-btn:hover {
+            background: #222;
+        }
+        
+        .check-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
         }
         
         .result {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 16px;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 3px;
+            display: none;
         }
         
         .result.correct {
-            background: #d4edda;
-            color: #155724;
+            background: #e8e8e8;
+            border: 2px solid #555;
+            display: block;
         }
         
         .result.incorrect {
-            background: #f8d7da;
-            color: #721c24;
+            background: #f0f0f0;
+            border: 2px solid #888;
+            display: block;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
         }
         
         .explanation {
             margin-top: 15px;
-            padding: 15px;
-            background: #fff3cd;
-            border-radius: 10px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            line-height: 1.8;
             font-size: 14px;
-            line-height: 1.6;
-            color: #856404;
+        }
+        
+        .formula {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚡ 에너지 효율 비교</h1>
-        <div class="subtitle">
-            일반 자동차와 전기 자동차의 에너지 효율을 계산하고,<br>
-            효율이 높은 순서대로 선택하세요.
-        </div>
+        <h1>⚡ 에너지 발전소 비교 문제</h1>
+        <div class="subtitle">2022 개정 통합과학 - 무한 연습 모드</div>
         
-        <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새 문제</button>
-        
-        <div class="cars-container">
-            <div class="car-card">
-                <div class="car-type">
-                    <span class="car-icon">🚗</span>
-                    <span class="car-label">일반 자동차 A</span>
-                </div>
-                <div class="energy-info">
-                    <div class="energy-row">
-                        <span class="energy-label">공급 에너지</span>
-                        <span class="energy-value" id="supplyA">1000 kJ</span>
-                    </div>
-                    <div class="energy-row">
-                        <span class="energy-label">사용 에너지</span>
-                        <span class="energy-value" id="usedA">200 kJ</span>
-                    </div>
-                </div>
-            </div>
+        <div class="problem-box">
+            <div class="problem-title">10. 표는 전기 에너지를 생산하는 발전소 A, B, C에 대한 자료이다.</div>
             
-            <div class="car-card">
-                <div class="car-type">
-                    <span class="car-icon">🚙</span>
-                    <span class="car-label">일반 자동차 B</span>
-                </div>
-                <div class="energy-info">
-                    <div class="energy-row">
-                        <span class="energy-label">공급 에너지</span>
-                        <span class="energy-value" id="supplyB">1000 kJ</span>
-                    </div>
-                    <div class="energy-row">
-                        <span class="energy-label">사용 에너지</span>
-                        <span class="energy-value" id="usedB">250 kJ</span>
-                    </div>
-                </div>
-            </div>
+            <table id="dataTable">
+                <tr>
+                    <th>발전소</th>
+                    <th>발전 방식</th>
+                    <th>특징</th>
+                </tr>
+                <tr>
+                    <td>A</td>
+                    <td id="typeA">수력 발전</td>
+                    <td id="dataA"></td>
+                </tr>
+                <tr>
+                    <td>B</td>
+                    <td id="typeB">태양광 발전</td>
+                    <td id="dataB"></td>
+                </tr>
+                <tr>
+                    <td>C</td>
+                    <td id="typeC">화력 발전</td>
+                    <td id="dataC"></td>
+                </tr>
+            </table>
             
-            <div class="car-card">
-                <div class="car-type">
-                    <span class="car-icon">⚡</span>
-                    <span class="car-label">전기 자동차 C</span>
-                </div>
-                <div class="energy-info">
-                    <div class="energy-row">
-                        <span class="energy-label">공급 에너지</span>
-                        <span class="energy-value" id="supplyC">1000 kJ</span>
-                    </div>
-                    <div class="energy-row">
-                        <span class="energy-label">사용 에너지</span>
-                        <span class="energy-value" id="usedC">750 kJ</span>
-                    </div>
-                </div>
+            <div class="question">
+                공급된 에너지의 양이 같을 때, A, B, C에서 생산하는 전기 에너지의 양을 옳게 비교한 것은? <strong>[1.5점]</strong>
             </div>
         </div>
         
-        <div class="calculation-section">
-            <div class="calculation-title">📝 에너지 효율을 계산하세요 (에너지 효율 = 사용/공급 × 100)</div>
-            <div class="calculation-item">
-                <div class="calculation-label">자동차 A의 효율 (%)</div>
-                <input type="number" class="calculation-input" id="efficiencyInputA" placeholder="예: 20">
-            </div>
-            <div class="calculation-item">
-                <div class="calculation-label">자동차 B의 효율 (%)</div>
-                <input type="number" class="calculation-input" id="efficiencyInputB" placeholder="예: 25">
-            </div>
-            <div class="calculation-item">
-                <div class="calculation-label">자동차 C의 효율 (%)</div>
-                <input type="number" class="calculation-input" id="efficiencyInputC" placeholder="예: 75">
-            </div>
-        </div>
-        
-        <div class="answer-section">
-            <div class="answer-label">📊 에너지 효율이 높은 순서를 선택하세요</div>
-            <div class="answer-buttons">
-                <button class="car-btn" onclick="selectCar('A')">A</button>
-                <button class="car-btn" onclick="selectCar('B')">B</button>
-                <button class="car-btn" onclick="selectCar('C')">C</button>
-            </div>
-            <div class="order-display" id="orderDisplay">버튼을 클릭하세요</div>
+        <div class="options">
+            <div class="option" data-answer="1">① A > B > C</div>
+            <div class="option" data-answer="2">② A > C > B</div>
+            <div class="option" data-answer="3">③ B > A > C</div>
+            <div class="option" data-answer="4">④ B > C > A</div>
+            <div class="option" data-answer="5">⑤ C > A > B</div>
         </div>
         
         <div class="button-group">
-            <button class="reset-btn" onclick="resetSelection()">🔄 다시 선택</button>
-            <button class="check-btn" onclick="checkAnswer()">✓ 정답 확인</button>
+            <button class="new-btn" onclick="generateNewProblem()">🔄 새 문제</button>
+            <button class="check-btn" id="checkBtn" onclick="checkAnswer()" disabled>✓ 정답 확인</button>
         </div>
         
-        <div id="result"></div>
+        <div class="result" id="result"></div>
     </div>
 
     <script>
-        let selectedOrder = [];
         let currentData = {};
+        let selectedAnswer = null;
+        let correctAnswer = null;
         
         function generateNewProblem() {
-            // 일반 자동차 효율: 15-30%
-            const efficiencyA = Math.floor(Math.random() * 16) + 15; // 15-30
-            const efficiencyB = Math.floor(Math.random() * 16) + 15; // 15-30
+            // 발전소 이름 배열
+            const powerTypes = [
+                { name: '수력 발전', efficiency: [75, 84], description: '학교 건물 옥상 저수조에서 떨어지는 물의 역학적 에너지' },
+                { name: '태양광 발전', efficiency: [18, 24], description: '학교 운동장에 설치한 태양 전지를 비추는 빛의 에너지가' },
+                { name: '화력 발전', efficiency: [35, 42], description: '학교 실험실에서' }
+            ];
             
-            // 전기 자동차 효율: 70-85%
-            const efficiencyC = Math.floor(Math.random() * 16) + 70; // 70-85
+            // 발전소 순서 랜덤 섞기
+            const shuffled = [...powerTypes].sort(() => Math.random() - 0.5);
             
-            const supply = 1000; // 고정값
+            // 효율 계산
+            const efficiencies = shuffled.map(type => 
+                type.efficiency[0] + Math.floor(Math.random() * (type.efficiency[1] - type.efficiency[0] + 1))
+            );
+            
+            // 공급 에너지 10-100, 10단위
+            const supplyEnergy = (Math.floor(Math.random() * 10) + 1) * 10;
+            
+            const outputs = efficiencies.map(eff => Math.floor(supplyEnergy * eff / 100));
             
             currentData = {
-                A: { supply: supply, efficiency: efficiencyA, used: supply * efficiencyA / 100 },
-                B: { supply: supply, efficiency: efficiencyB, used: supply * efficiencyB / 100 },
-                C: { supply: supply, efficiency: efficiencyC, used: supply * efficiencyC / 100 }
+                types: shuffled,
+                efficiencies: efficiencies,
+                supplyEnergy,
+                outputs
             };
             
-            // UI 업데이트
-            ['A', 'B', 'C'].forEach(car => {
-                document.getElementById('supply' + car).textContent = currentData[car].supply + ' kJ';
-                document.getElementById('used' + car).textContent = currentData[car].used + ' kJ';
-            });
-            
-            // 입력 필드 초기화
-            document.getElementById('efficiencyInputA').value = '';
-            document.getElementById('efficiencyInputB').value = '';
-            document.getElementById('efficiencyInputC').value = '';
-            
-            resetSelection();
-        }
-        
-        function selectCar(car) {
-            const buttons = document.querySelectorAll('.car-btn');
-            const clickedButton = Array.from(buttons).find(btn => btn.textContent === car);
-            
-            if (selectedOrder.includes(car)) {
-                // 이미 선택된 경우 선택 해제
-                selectedOrder = selectedOrder.filter(c => c !== car);
-                clickedButton.classList.remove('selected');
-            } else {
-                if (selectedOrder.length >= 3) {
-                    alert('최대 3개까지만 선택할 수 있습니다!');
-                    return;
+            // 표에 데이터 표시
+            for (let i = 0; i < 3; i++) {
+                const type = shuffled[i];
+                let description = '';
+                
+                if (type.name === '수력 발전') {
+                    description = `${type.description} ${supplyEnergy}MJ당 ${outputs[i]}MJ의 전기 에너지를 생산한다.`;
+                } else if (type.name === '태양광 발전') {
+                    description = `${type.description} ${supplyEnergy}MJ일 때, ${outputs[i]}MJ의 전기 에너지를 생산한다.`;
+                } else {
+                    description = `${type.description} 1g당 ${Math.floor(supplyEnergy * 10)}kJ의 화학 에너지를 가진 화석 연료 ${Math.floor(supplyEnergy / 10)}g을 사용하여 ${outputs[i]}MJ의 전기 에너지를 생산한다.`;
                 }
-                selectedOrder.push(car);
-                clickedButton.classList.add('selected');
+                
+                document.getElementById(`data${String.fromCharCode(65 + i)}`).textContent = description;
             }
             
-            updateOrderDisplay();
-        }
-        
-        function updateOrderDisplay() {
-            const display = document.getElementById('orderDisplay');
-            if (selectedOrder.length === 0) {
-                display.textContent = '버튼을 클릭하세요';
-            } else {
-                display.textContent = selectedOrder.join(' > ');
+            // 테이블의 발전 방식 업데이트
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`type${String.fromCharCode(65 + i)}`).textContent = shuffled[i].name;
             }
+            
+            // 정답 계산 - 효율이 높은 순서대로 정렬
+            const sortedIndices = efficiencies
+                .map((eff, idx) => ({ eff, idx }))
+                .sort((a, b) => b.eff - a.eff)
+                .map(item => item.idx);
+            
+            const letters = ['A', 'B', 'C'];
+            const answerString = sortedIndices.map(idx => letters[idx]).join(' > ');
+            
+            // 정답 번호 찾기
+            const options = [
+                'A > B > C',
+                'A > C > B',
+                'B > A > C',
+                'B > C > A',
+                'C > A > B'
+            ];
+            
+            correctAnswer = options.indexOf(answerString) + 1;
+            
+            // UI 초기화
+            selectedAnswer = null;
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById('checkBtn').disabled = true;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('result').className = 'result';
         }
         
-        function resetSelection() {
-            selectedOrder = [];
-            const buttons = document.querySelectorAll('.car-btn');
-            buttons.forEach(btn => btn.classList.remove('selected'));
-            updateOrderDisplay();
-            document.getElementById('result').innerHTML = '';
-        }
+        // 옵션 선택
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                selectedAnswer = parseInt(this.getAttribute('data-answer'));
+                document.getElementById('checkBtn').disabled = false;
+            });
+        });
         
         function checkAnswer() {
-            // 효율 계산 확인
-            const inputA = parseFloat(document.getElementById('efficiencyInputA').value);
-            const inputB = parseFloat(document.getElementById('efficiencyInputB').value);
-            const inputC = parseFloat(document.getElementById('efficiencyInputC').value);
-            
-            const hasInputs = inputA || inputB || inputC;
-            const hasOrder = selectedOrder.length > 0;
-            
-            // 아무것도 입력/선택하지 않은 경우 정답만 보여주기
-            if (!hasInputs && !hasOrder) {
-                showCorrectAnswer();
-                return;
-            }
-            
-            if (!inputA || !inputB || !inputC) {
-                alert('모든 자동차의 에너지 효율을 계산해서 입력해주세요!');
-                return;
-            }
-            
-            if (selectedOrder.length !== 3) {
-                alert('에너지 효율이 높은 순서대로 세 개를 모두 선택해주세요!');
-                return;
-            }
-            
-            // 정답 계산
-            const sorted = ['A', 'B', 'C'].sort((a, b) => 
-                currentData[b].efficiency - currentData[a].efficiency
-            );
-            
-            // 효율 계산이 맞는지 확인 (오차 범위 1% 허용)
-            const efficiencyCorrectA = Math.abs(inputA - currentData.A.efficiency) <= 1;
-            const efficiencyCorrectB = Math.abs(inputB - currentData.B.efficiency) <= 1;
-            const efficiencyCorrectC = Math.abs(inputC - currentData.C.efficiency) <= 1;
-            
-            const allEfficiencyCorrect = efficiencyCorrectA && efficiencyCorrectB && efficiencyCorrectC;
-            
-            // 순서가 맞는지 확인
-            const orderCorrect = JSON.stringify(selectedOrder) === JSON.stringify(sorted);
+            if (selectedAnswer === null) return;
             
             const resultDiv = document.getElementById('result');
+            const isCorrect = selectedAnswer === correctAnswer;
             
-            if (allEfficiencyCorrect && orderCorrect) {
-                resultDiv.innerHTML = `
-                    <div class="result correct">
-                        ✓ 정답입니다! 완벽해요!
-                    </div>
-                    <div class="explanation">
-                        <strong>💡 정답</strong><br>
-                        • 자동차 A: ${currentData.A.efficiency}%<br>
-                        • 자동차 B: ${currentData.B.efficiency}%<br>
-                        • 자동차 C: ${currentData.C.efficiency}%<br>
-                        • 순서: ${sorted.join(' > ')}<br><br>
-                        전기 자동차는 일반 자동차보다 에너지 효율이 훨씬 높습니다. 
-                        일반 자동차는 연료 연소 과정에서 많은 열에너지가 손실되기 때문입니다.
-                    </div>
-                `;
-            } else if (!allEfficiencyCorrect && orderCorrect) {
-                resultDiv.innerHTML = `
-                    <div class="result incorrect">
-                        ⚠️ 순서는 맞지만 효율 계산이 틀렸습니다!
-                    </div>
-                    <div class="explanation">
-                        <strong>정답</strong><br>
-                        • 자동차 A: ${currentData.A.efficiency}% (입력: ${inputA}%)${!efficiencyCorrectA ? ' ✗' : ' ✓'}<br>
-                        • 자동차 B: ${currentData.B.efficiency}% (입력: ${inputB}%)${!efficiencyCorrectB ? ' ✗' : ' ✓'}<br>
-                        • 자동차 C: ${currentData.C.efficiency}% (입력: ${inputC}%)${!efficiencyCorrectC ? ' ✗' : ' ✓'}<br><br>
-                        에너지 효율 = (사용 에너지 / 공급 에너지) × 100%
-                    </div>
-                `;
-            } else if (allEfficiencyCorrect && !orderCorrect) {
-                resultDiv.innerHTML = `
-                    <div class="result incorrect">
-                        ⚠️ 효율 계산은 맞지만 순서가 틀렸습니다!
-                    </div>
-                    <div class="explanation">
-                        <strong>효율 계산</strong> ✓<br>
-                        • 자동차 A: ${currentData.A.efficiency}%<br>
-                        • 자동차 B: ${currentData.B.efficiency}%<br>
-                        • 자동차 C: ${currentData.C.efficiency}%<br><br>
-                        <strong>정답 순서:</strong> ${sorted.join(' > ')}<br>
-                        <strong>입력한 순서:</strong> ${selectedOrder.join(' > ')}
-                    </div>
-                `;
-            } else {
-                resultDiv.innerHTML = `
-                    <div class="result incorrect">
-                        ✗ 틀렸습니다. 다시 시도해보세요!
-                    </div>
-                    <div class="explanation">
-                        <strong>정답</strong><br>
-                        • 자동차 A: ${currentData.A.efficiency}% (입력: ${inputA}%)${!efficiencyCorrectA ? ' ✗' : ' ✓'}<br>
-                        • 자동차 B: ${currentData.B.efficiency}% (입력: ${inputB}%)${!efficiencyCorrectB ? ' ✗' : ' ✓'}<br>
-                        • 자동차 C: ${currentData.C.efficiency}% (입력: ${inputC}%)${!efficiencyCorrectC ? ' ✗' : ' ✓'}<br>
-                        • 정답 순서: ${sorted.join(' > ')}<br>
-                        • 입력한 순서: ${selectedOrder.join(' > ')}<br><br>
-                        에너지 효율 = (사용 에너지 / 공급 에너지) × 100%
-                    </div>
-                `;
+            const options = [
+                'A > B > C',
+                'A > C > B',
+                'B > A > C',
+                'B > C > A',
+                'C > A > B'
+            ];
+            
+            resultDiv.className = 'result ' + (isCorrect ? 'correct' : 'incorrect');
+            
+            let html = `<div class="result-title">${isCorrect ? '✓ 정답입니다!' : '✗ 오답입니다.'}</div>`;
+            html += `<div><strong>정답:</strong> ${['①', '②', '③', '④', '⑤'][correctAnswer - 1]} ${options[correctAnswer - 1]}</div>`;
+            html += `<div class="explanation">`;
+            html += `<strong>📝 풀이:</strong><br><br>`;
+            html += `<strong>1단계: 각 발전소의 효율 계산</strong><br>`;
+            
+            for (let i = 0; i < 3; i++) {
+                const letter = String.fromCharCode(65 + i);
+                html += `• ${letter} (${currentData.types[i].name}): ${currentData.outputs[i]}MJ ÷ ${currentData.supplyEnergy}MJ = <strong>${currentData.efficiencies[i]}%</strong><br>`;
             }
-        }
-        
-        function showCorrectAnswer() {
-            const sorted = ['A', 'B', 'C'].sort((a, b) => 
-                currentData[b].efficiency - currentData[a].efficiency
-            );
             
-            const resultDiv = document.getElementById('result');
-            resultDiv.innerHTML = `
-                <div class="result correct">
-                    📌 정답 보기
-                </div>
-                <div class="explanation">
-                    <strong>💡 정답</strong><br>
-                    에너지 효율 = (사용 에너지 / 공급 에너지) × 100%<br><br>
-                    • 자동차 A: ${currentData.A.used} ÷ ${currentData.A.supply} × 100 = ${currentData.A.efficiency}%<br>
-                    • 자동차 B: ${currentData.B.used} ÷ ${currentData.B.supply} × 100 = ${currentData.B.efficiency}%<br>
-                    • 자동차 C: ${currentData.C.used} ÷ ${currentData.C.supply} × 100 = ${currentData.C.efficiency}%<br><br>
-                    <strong>효율이 높은 순서: ${sorted.join(' > ')}</strong><br><br>
-                    전기 자동차는 일반 자동차보다 에너지 효율이 훨씬 높습니다. 
-                    일반 자동차는 연료 연소 과정에서 많은 열에너지가 손실되기 때문입니다.
-                </div>
-            `;
+            html += `<br><strong>2단계: 효율 비교</strong><br>`;
+            html += `공급된 에너지가 같을 때, 효율이 높을수록 더 많은 전기 에너지를 생산합니다.<br><br>`;
+            
+            // 효율 순서 표시
+            const sortedData = currentData.efficiencies
+                .map((eff, idx) => ({ eff, idx, letter: String.fromCharCode(65 + idx), name: currentData.types[idx].name }))
+                .sort((a, b) => b.eff - a.eff);
+            
+            html += sortedData.map(d => `${d.eff}% (${d.letter})`).join(' > ');
+            html += `<br><br>`;
+            
+            html += `<strong>💡 핵심 개념:</strong><br>`;
+            html += `• 수력발전: 효율 약 75-85% (에너지 손실이 적음)<br>`;
+            html += `• 화력발전: 효율 약 35-42% (열에너지 손실이 큼)<br>`;
+            html += `• 태양광발전: 효율 약 18-25% (빛 에너지 변환 손실이 큼)`;
+            html += `</div>`;
+            
+            resultDiv.innerHTML = html;
+            resultDiv.style.display = 'block';
         }
         
         // 초기 문제 생성

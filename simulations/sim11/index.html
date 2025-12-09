@@ -3,888 +3,620 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>전구 에너지 효율 시뮬레이션</title>
+    <title>강아지의 에너지 교실</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
+        
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #ffccbc 100%);
             min-height: 100vh;
             padding: 20px;
-            color: #333;
         }
-
+        
         .container {
-            max-width: 500px;
+            max-width: 600px;
             margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border: 3px solid #ff9800;
+            box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+            border-radius: 20px;
         }
-
+        
         .header {
             text-align: center;
-            color: white;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #ff9800;
         }
-
+        
         .header h1 {
+            color: #e65100;
             font-size: 24px;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
-
-        .card {
-            background: white;
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            animation: slideIn 0.5s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .energy-diagram {
-            text-align: center;
-            padding: 20px 0;
-            position: relative;
-        }
-
-        .bulb {
-            font-size: 80px;
-            margin: 20px 0;
-            transition: all 0.5s ease;
-        }
-
-        .bulb.dim {
-            animation: glowDim 2s ease-in-out infinite;
-            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.3));
-            opacity: 0.6;
-        }
-
-        .bulb.medium {
-            animation: glowMedium 2s ease-in-out infinite;
-            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.7));
-            opacity: 0.85;
-        }
-
-        .bulb.bright {
-            animation: glowBright 2s ease-in-out infinite;
-            filter: drop-shadow(0 0 35px rgba(255, 215, 0, 1));
-            opacity: 1;
-        }
-
-        @keyframes glowDim {
-            0%, 100% { 
-                filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.3));
-            }
-            50% { 
-                filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.4));
-            }
-        }
-
-        @keyframes glowMedium {
-            0%, 100% { 
-                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.7));
-            }
-            50% { 
-                filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.85));
-            }
-        }
-
-        @keyframes glowBright {
-            0%, 100% { 
-                filter: drop-shadow(0 0 35px rgba(255, 215, 0, 1));
-            }
-            50% { 
-                filter: drop-shadow(0 0 45px rgba(255, 215, 0, 1.3));
-            }
-        }
-
-        .energy-flow {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 20px;
-        }
-
-        .energy-box {
-            flex: 1;
-            margin: 0 10px;
-            padding: 15px;
-            border-radius: 15px;
-            text-align: center;
-            animation: fadeIn 0.8s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .input-energy {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            font-weight: bold;
-        }
-
-        .light-energy {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            font-weight: bold;
-        }
-
-        .heat-energy {
-            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
-            font-weight: bold;
-        }
-
-        .energy-label {
+        
+        .header p {
+            color: #f57c00;
             font-size: 14px;
-            margin-bottom: 5px;
         }
-
-        .energy-value {
-            font-size: 24px;
+        
+        .question-number {
+            font-size: 16px;
             font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            background: #fff3e0;
+            padding: 10px;
+            border-left: 4px solid #ff9800;
         }
-
-        .problem-section {
-            margin: 20px 0;
+        
+        .question-text {
+            font-size: 15px;
+            margin-bottom: 25px;
             line-height: 1.8;
+            color: #333;
         }
-
-        .problem-text {
-            font-size: 16px;
-            margin-bottom: 15px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 4px solid #667eea;
-        }
-
-        .input-group {
-            margin: 15px 0;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
-        }
-
-        .input-group input {
+        
+        table {
             width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
             padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            font-size: 16px;
+            text-align: center;
+            color: #333;
+        }
+        
+        th {
+            background: #ffe0b2;
+            font-weight: bold;
+        }
+        
+        .choices {
+            margin: 30px 0;
+        }
+        
+        .choice-item {
+            padding: 15px 20px;
+            margin: 10px 0;
+            background: white;
+            border: 3px solid #ffb74d;
+            border-radius: 12px;
+            cursor: pointer;
             transition: all 0.3s;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
         }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        
+        .choice-item:hover {
+            background: #fff3e0;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
         }
-
+        
+        .choice-item.selected {
+            background: #ffcc80;
+            border-color: #ff9800;
+            font-weight: bold;
+            transform: scale(1.02);
+        }
+        
+        .choice-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #ff9800;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .choice-item.selected .choice-number {
+            background: #e65100;
+        }
+        
         .button-group {
             display: flex;
-            gap: 10px;
-            margin-top: 20px;
+            gap: 15px;
+            margin-top: 30px;
         }
-
+        
         button {
             flex: 1;
             padding: 15px;
-            border: none;
-            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
+            border: none;
+            border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
-
-        .btn-new {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        
+        .new-problem-btn {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
             color: white;
+            border: 3px solid #43a047;
         }
-
-        .btn-check {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        
+        .new-problem-btn:hover {
+            background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+        }
+        
+        .check-btn {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
             color: white;
+            border: 3px solid #e65100;
         }
-
-        .btn-badge {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            color: #333;
+        
+        .check-btn:hover {
+            background: linear-gradient(135deg, #f57c00 0%, #e65100 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 152, 0, 0.4);
         }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
+        
         .result {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 15px;
-            animation: slideIn 0.5s ease-out;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 20px;
             font-size: 15px;
             line-height: 1.8;
+            display: none;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
         }
-
-        .result.correct {
-            background: linear-gradient(135deg, #a8e6cf 0%, #56ab2f 100%);
-            color: white;
+        
+        .result.dogs {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border: 3px solid #ffd54f;
+            animation: dogsRunning 1s ease-out;
         }
-
-        .result.incorrect {
-            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
-            color: #d32f2f;
+        
+        .result.roaches {
+            background: linear-gradient(135deg, #3e2723 0%, #4e342e 100%);
+            border: 3px solid #6d4c41;
+            animation: roachesSwarm 0.6s ease-out;
+            color: #fff;
         }
-
-        .celebration {
+        
+        @keyframes dogsRunning {
+            0% { transform: translateX(-100%); opacity: 0; }
+            60% { transform: translateX(10px); }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes roachesSwarm {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .dogs-animation {
             font-size: 40px;
             text-align: center;
-            margin: 10px 0;
-            animation: bounce 0.5s ease-in-out;
+            margin-bottom: 15px;
+            animation: dogsJump 0.6s ease-in-out infinite;
         }
-
-        @keyframes bounce {
+        
+        @keyframes dogsJump {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
+            50% { transform: translateY(-10px); }
         }
-
-        .badge-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s;
-        }
-
-        .badge-content {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-
-        .badge-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .badge-item {
+        
+        .roaches-animation {
+            font-size: 35px;
             text-align: center;
+            margin-bottom: 15px;
+            animation: roachScatter 0.8s ease-in-out infinite;
+            letter-spacing: 5px;
+        }
+        
+        @keyframes roachScatter {
+            0%, 100% { letter-spacing: 5px; }
+            50% { letter-spacing: 15px; }
+        }
+        
+        .panic-text {
+            background: rgba(255, 0, 0, 0.15);
             padding: 15px;
             border-radius: 10px;
-            background: #f8f9fa;
-            transition: all 0.3s;
-            position: relative;
-            cursor: pointer;
-        }
-
-        .badge-item.earned {
-            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
-            box-shadow: 0 4px 10px rgba(253, 203, 110, 0.4);
-        }
-
-        .badge-item.locked {
-            opacity: 0.4;
-        }
-
-        .badge-tooltip {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #333;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 11px;
-            white-space: nowrap;
-            margin-bottom: 5px;
-            z-index: 10;
-        }
-
-        .badge-item:hover .badge-tooltip {
-            display: block;
-        }
-
-        .badge-tooltip::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 5px solid transparent;
-            border-top-color: #333;
-        }
-
-        .badge-icon {
-            font-size: 40px;
-            margin-bottom: 5px;
-        }
-
-        .badge-name {
-            font-size: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #d32f2f;
+            animation: panic 0.15s ease-in-out infinite;
+            color: #fff;
             font-weight: bold;
         }
-
-        .close-modal {
-            background: #667eea;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
-            width: 100%;
+        
+        @keyframes panic {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-3px) rotate(-1deg); }
+            75% { transform: translateX(3px) rotate(1deg); }
         }
-
-        .badge-notification {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            background: white;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            z-index: 2000;
+        
+        .character-name {
+            font-size: 18px;
+            font-weight: bold;
             text-align: center;
-            animation: badgePopup 2s ease-out forwards;
+            margin-bottom: 15px;
         }
-
-        @keyframes badgePopup {
-            0% {
-                transform: translate(-50%, -50%) scale(0) rotate(-180deg);
-                opacity: 0;
-            }
-            50% {
-                transform: translate(-50%, -50%) scale(1.2) rotate(10deg);
-                opacity: 1;
-            }
-            70% {
-                transform: translate(-50%, -50%) scale(0.9) rotate(-5deg);
-            }
-            85% {
-                transform: translate(-50%, -50%) scale(1.05) rotate(2deg);
-            }
-            100% {
-                transform: translate(-50%, -50%) scale(1) rotate(0deg);
-                opacity: 1;
-            }
+        
+        .dogs .character-name {
+            color: #f57f17;
         }
-
-        .badge-notification-icon {
-            font-size: 80px;
-            animation: iconBounce 0.6s ease-out 0.5s;
+        
+        .roaches .character-name {
+            color: #ffeb3b;
+            animation: flicker 0.3s ease-in-out infinite;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.8);
         }
-
-        @keyframes iconBounce {
-            0%, 100% { transform: translateY(0); }
-            25% { transform: translateY(-20px); }
-            50% { transform: translateY(-10px); }
-            75% { transform: translateY(-5px); }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
         }
-
-        .badge-notification-title {
-            font-size: 24px;
-            font-weight: bold;
-            color: #667eea;
-            margin: 15px 0 10px 0;
+        
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: white;
         }
-
-        .badge-notification-desc {
-            font-size: 16px;
-            color: #666;
+        
+        .dogs .message {
+            color: #e65100;
+            border-left: 4px solid #ffb74d;
         }
-
-        .confetti {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            z-index: 1999;
-            pointer-events: none;
+        
+        .roaches .message {
+            background: rgba(255, 255, 255, 0.95);
+            color: #3e2723;
+            border: 2px solid #6d4c41;
         }
-
-        @keyframes confettiFall {
-            to {
-                transform: translateY(100vh) rotate(360deg);
-                opacity: 0;
-            }
-        }
-
-        .stats {
-            display: flex;
-            justify-content: space-around;
+        
+        .explanation {
             margin-top: 15px;
             padding: 15px;
-            background: #f8f9fa;
+            background: white;
             border-radius: 10px;
+            line-height: 2;
+            color: #333;
         }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .stat-label {
+        
+        .roach-sound {
             font-size: 12px;
-            color: #666;
+            color: #ffeb3b;
+            font-style: italic;
+            text-align: center;
+            margin: 10px 0;
+            animation: soundWave 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes soundWave {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .choice-item {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>💡 전구 에너지 효율 시뮬레이션</h1>
-            <p>에너지 변환과 효율을 계산해보세요!</p>
+            <h1>🐕 강아지의 에너지 교실</h1>
+            <p>정답을 골라보세요!</p>
         </div>
-
-        <div class="card">
-            <div class="energy-diagram">
-                <div class="input-energy" style="display: inline-block; padding: 10px 20px; border-radius: 10px; margin-bottom: 20px;">
-                    <div class="energy-label">투입 에너지</div>
-                    <div class="energy-value" id="inputEnergy">60 J</div>
-                </div>
-
-                <div>⬇️</div>
-
-                <div class="bulb" id="bulb">💡</div>
-
-                <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 15px;">
-                    <div>⬇️</div>
-                    <div>⬇️</div>
-                </div>
-
-                <div class="energy-flow">
-                    <div class="energy-box light-energy">
-                        <div class="energy-label">전기 에너지(빛)</div>
-                        <div class="energy-value" id="lightEnergy">15 J</div>
-                    </div>
-                    <div class="energy-box heat-energy">
-                        <div class="energy-label">열 에너지</div>
-                        <div class="energy-value" id="heatEnergy">? J</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="correctCount">0</div>
-                    <div class="stat-label">정답 수</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="totalCount">0</div>
-                    <div class="stat-label">총 문제 수</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="accuracy">-</div>
-                    <div class="stat-label">정답률</div>
-                </div>
-            </div>
+        
+        <div class="question-number">10. 다음은 전기 에너지를 생산하는 발전소에 대한 자료이다.</div>
+        
+        <div class="question-text">
+            표는 전기 에너지를 생산하는 발전소 A, B, C에 대한 자료이다.
         </div>
-
-        <div class="card">
-            <div class="problem-section">
-                <div class="problem-text" id="problemText">
-                    그림은 외부로부터 60 J의 일(에너지)을 받는 전구를 나타낸 것이다. 전구가 발생한 열이 몇 J인지 구하시오.
-                </div>
-
-                <div class="input-group">
-                    <label for="heatAnswer">(1) 발생한 열 Q (J)</label>
-                    <input type="number" id="heatAnswer" placeholder="열에너지를 입력하세요">
-                </div>
-
-                <div class="input-group">
-                    <label for="efficiencyAnswer">(2) 전구의 에너지 효율 (%)</label>
-                    <input type="number" id="efficiencyAnswer" placeholder="효율을 입력하세요">
-                </div>
-
-                <div class="button-group">
-                    <button class="btn-new" onclick="generateNewProblem()">🔄 새문제</button>
-                    <button class="btn-check" onclick="checkAnswer()">✓ 답 확인</button>
-                    <button class="btn-badge" onclick="showBadges()">🏆 뱃지</button>
-                </div>
-
-                <div id="result"></div>
-            </div>
+        
+        <table id="dataTable">
+            <tr>
+                <th>발전소</th>
+                <th>발전 방식</th>
+                <th>특징</th>
+            </tr>
+            <tr>
+                <td>A</td>
+                <td>수력 발전</td>
+                <td id="powerA"></td>
+            </tr>
+            <tr>
+                <td>B</td>
+                <td>태양광 발전</td>
+                <td id="powerB"></td>
+            </tr>
+            <tr>
+                <td>C</td>
+                <td>화력 발전</td>
+                <td id="powerC"></td>
+            </tr>
+        </table>
+        
+        <div class="question-text">
+            공급된 에너지의 양이 같을 때, A, B, C에서 생산하는 전기 에너지의 양을 옳게 비교한 것은? [1.5점]
         </div>
-    </div>
-
-    <div class="badge-modal" id="badgeModal">
-        <div class="badge-content">
-            <h2 style="text-align: center; margin-bottom: 10px;">🏆 뱃지 도감</h2>
-            <p style="text-align: center; color: #666; margin-bottom: 20px;">획득한 뱃지: <span id="earnedBadges">0</span> / 14</p>
-            <div class="badge-grid" id="badgeGrid"></div>
-            <button class="close-modal" onclick="closeBadges()">닫기</button>
+        
+        <div class="choices" id="choices">
+            <!-- 선택지가 여기에 동적으로 생성됩니다 -->
         </div>
+        
+        <div class="button-group">
+            <button class="new-problem-btn" onclick="generateProblem()">🔄 새 문제</button>
+            <button class="check-btn" onclick="checkAnswer()">✨ 정답 확인</button>
+        </div>
+        
+        <div id="result" class="result"></div>
     </div>
 
     <script>
-        let currentProblem = {};
-        let stats = {
-            correct: 0,
-            total: 0,
-            badges: []
-        };
-        let isAnswered = false; // 현재 문제의 답변 여부 추적
+        let currentData = {};
+        let selectedChoice = null;
+        let correctAnswer = null;
+        let choices = [];
 
-        const badges = [
-            { id: 'first', icon: '🌟', name: '첫 도전', condition: () => stats.total >= 1, desc: '첫 문제 풀기' },
-            { id: 'beginner', icon: '✨', name: '초보 과학자', condition: () => stats.correct >= 3, desc: '3문제 정답' },
-            { id: 'intermediate', icon: '🔬', name: '중급 과학자', condition: () => stats.correct >= 5, desc: '5문제 정답' },
-            { id: 'advanced', icon: '🧪', name: '고급 과학자', condition: () => stats.correct >= 8, desc: '8문제 정답' },
-            { id: 'expert', icon: '🎓', name: '에너지 전문가', condition: () => stats.correct >= 10, desc: '10문제 정답' },
-            { id: 'perfect', icon: '💯', name: '완벽주의자', condition: () => stats.correct >= 5 && stats.correct === stats.total, desc: '5문제 연속 정답' },
-            { id: 'persistent', icon: '💪', name: '끈기의 달인', condition: () => stats.total >= 10, desc: '10문제 도전' },
-            { id: 'marathon', icon: '🏃', name: '마라토너', condition: () => stats.total >= 20, desc: '20문제 도전' },
-            { id: 'speedster', icon: '⚡', name: '번개 계산', condition: () => stats.correct >= 3, desc: '3문제 정답' },
-            { id: 'ace', icon: '🏆', name: '에이스', condition: () => stats.correct >= 15, desc: '15문제 정답' },
-            { id: 'master', icon: '👑', name: '에너지 마스터', condition: () => stats.correct >= 20, desc: '20문제 정답' },
-            { id: 'legend', icon: '🌠', name: '전설', condition: () => stats.correct >= 30, desc: '30문제 정답' },
-            { id: 'accuracy', icon: '🎯', name: '정확도 킹', condition: () => stats.total >= 10 && (stats.correct / stats.total) >= 0.9, desc: '90% 이상 정답률' },
-            { id: 'perfect100', icon: '💎', name: '완벽한 기록', condition: () => stats.total >= 10 && stats.correct === stats.total, desc: '10문제 전부 정답' }
-        ];
-
-        // 오디오 컨텍스트 생성
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioContext = new AudioContext();
-
-        function playSound(type) {
-            if (type === 'correct') {
-                // 밝고 경쾌한 3화음 멜로디
-                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
-                notes.forEach((freq, i) => {
-                    const osc = audioContext.createOscillator();
-                    const gain = audioContext.createGain();
-                    
-                    osc.connect(gain);
-                    gain.connect(audioContext.destination);
-                    
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, audioContext.currentTime + i * 0.1);
-                    gain.gain.setValueAtTime(0.15, audioContext.currentTime + i * 0.1);
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.1 + 0.3);
-                    
-                    osc.start(audioContext.currentTime + i * 0.1);
-                    osc.stop(audioContext.currentTime + i * 0.1 + 0.3);
-                });
-            } else if (type === 'incorrect') {
-                // 낮은 톤의 뚜-
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
-                
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
-                
-                osc.frequency.setValueAtTime(200, audioContext.currentTime);
-                gain.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-                osc.start(audioContext.currentTime);
-                osc.stop(audioContext.currentTime + 0.3);
-            } else if (type === 'new') {
-                // 깨끗한 전자 효과음 (상승)
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
-                
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
-                
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(400, audioContext.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.2, audioContext.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
-                
-                osc.start(audioContext.currentTime);
-                osc.stop(audioContext.currentTime + 0.15);
+        function generateProblem() {
+            // 10~100 사이 10단위 랜덤 수 생성
+            const values = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+            
+            // 공급 에너지
+            const suppliedEnergy = values[Math.floor(Math.random() * values.length)];
+            
+            // 생산 에너지 (서로 다른 값, 공급 에너지보다 작아야 함)
+            let producedEnergies = [];
+            const availableValues = values.filter(v => v < suppliedEnergy);
+            
+            while (availableValues.length < 3) {
+                const idx = values.indexOf(suppliedEnergy);
+                if (idx < values.length - 1) {
+                    const newSupplied = values[idx + 1];
+                    availableValues.length = 0;
+                    values.filter(v => v < newSupplied).forEach(v => availableValues.push(v));
+                } else {
+                    break;
+                }
             }
-        }
-
-        function generateNewProblem() {
-            playSound('new');
             
-            // 새 문제 생성 시 답변 여부 초기화
-            isAnswered = false;
+            // 3개의 서로 다른 생산 에너지 선택
+            while (producedEnergies.length < 3) {
+                const energy = availableValues[Math.floor(Math.random() * availableValues.length)];
+                if (!producedEnergies.includes(energy)) {
+                    producedEnergies.push(energy);
+                }
+            }
             
-            // 효율을 먼저 선택 (15, 20, 25, 30, 35, 40, 45, 50, 55, 60)
-            const efficiencies = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
-            const efficiency = efficiencies[Math.floor(Math.random() * efficiencies.length)];
-            
-            // Q0를 선택 (20~100, 5의 배수이며 W도 5의 배수가 되도록)
-            let Q0, W;
-            do {
-                Q0 = (Math.floor(Math.random() * 17) + 4) * 5; // 20~100
-                W = Q0 * efficiency / 100;
-            } while (W % 5 !== 0);
-            
-            const Q = Q0 - W;
-            
-            currentProblem = {
-                Q0: Q0,
-                W: W,
-                Q: Q,
-                efficiency: efficiency
+            currentData = {
+                supplied: suppliedEnergy,
+                A: { produced: producedEnergies[0] },
+                B: { produced: producedEnergies[1] },
+                C: { produced: producedEnergies[2] }
             };
             
-            // 전구 밝기 설정 (3단계)
-            const bulb = document.getElementById('bulb');
-            if (efficiency <= 30) {
-                bulb.className = 'bulb dim';
-            } else if (efficiency <= 45) {
-                bulb.className = 'bulb medium';
-            } else {
-                bulb.className = 'bulb bright';
-            }
+            // 정답 순서 계산
+            const sorted = ['A', 'B', 'C'].sort((a, b) => 
+                currentData[b].produced - currentData[a].produced
+            );
+            correctAnswer = sorted.join(' > ');
             
-            document.getElementById('inputEnergy').textContent = `${Q0} J`;
-            document.getElementById('lightEnergy').textContent = `${W} J`;
-            document.getElementById('heatEnergy').textContent = `? J`;
-            document.getElementById('problemText').textContent = 
-                `그림은 외부로부터 ${Q0} J의 일(에너지)을 받는 전구를 나타낸 것이다. 전구가 발생한 열이 몇 J인지 구하시오.`;
+            // 5지선다 생성
+            choices = generateChoices(sorted);
             
-            document.getElementById('heatAnswer').value = '';
-            document.getElementById('efficiencyAnswer').value = '';
-            document.getElementById('result').innerHTML = '';
+            // 화면 업데이트
+            document.getElementById('powerA').textContent = 
+                `높은 곳에서 떨어지는 물의 역학적 에너지 ${suppliedEnergy} MJ당 ${producedEnergies[0]} MJ의 전기 에너지를 생산한다.`;
+            document.getElementById('powerB').textContent = 
+                `태양 전지를 비추는 빛의 에너지가 ${suppliedEnergy} MJ일 때, ${producedEnergies[1]} MJ의 전기 에너지를 생산한다.`;
+            document.getElementById('powerC').textContent = 
+                `화석 연료 ${suppliedEnergy} MJ을 사용하여 ${producedEnergies[2]} MJ의 전기 에너지를 생산한다.`;
+            
+            // 선택지 화면에 표시
+            displayChoices();
+            
+            // 초기화
+            selectedChoice = null;
+            document.getElementById('result').style.display = 'none';
+        }
+
+        function generateChoices(correct) {
+            const allPermutations = [
+                ['A', 'B', 'C'],
+                ['A', 'C', 'B'],
+                ['B', 'A', 'C'],
+                ['B', 'C', 'A'],
+                ['C', 'A', 'B'],
+                ['C', 'B', 'A']
+            ];
+            
+            // 정답 제외한 순열들
+            const wrongChoices = allPermutations
+                .filter(p => p.join('>') !== correct.join('>'))
+                .map(p => p.join(' > '));
+            
+            // 랜덤하게 4개 선택
+            const shuffled = wrongChoices.sort(() => Math.random() - 0.5);
+            const selectedWrong = shuffled.slice(0, 4);
+            
+            // 정답 추가하고 섞기
+            const allChoices = [...selectedWrong, correct.join(' > ')];
+            return allChoices.sort(() => Math.random() - 0.5);
+        }
+
+        function displayChoices() {
+            const choicesDiv = document.getElementById('choices');
+            choicesDiv.innerHTML = '';
+            const numbers = ['①', '②', '③', '④', '⑤'];
+            
+            choices.forEach((choice, index) => {
+                const choiceDiv = document.createElement('div');
+                choiceDiv.className = 'choice-item';
+                choiceDiv.onclick = () => selectChoice(index);
+                choiceDiv.innerHTML = `
+                    <span class="choice-number">${numbers[index]}</span>
+                    <span>${choice}</span>
+                `;
+                choicesDiv.appendChild(choiceDiv);
+            });
+        }
+
+        function selectChoice(index) {
+            selectedChoice = index;
+            
+            document.querySelectorAll('.choice-item').forEach((item, idx) => {
+                if (idx === index) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
         }
 
         function checkAnswer() {
-            const heatAnswer = parseInt(document.getElementById('heatAnswer').value);
-            const efficiencyAnswer = parseInt(document.getElementById('efficiencyAnswer').value);
-            
-            if (isNaN(heatAnswer) || isNaN(efficiencyAnswer)) {
-                alert('모든 답을 입력해주세요!');
+            if (selectedChoice === null) {
+                alert('⚠️ 답을 선택해주세요!');
                 return;
             }
-            
-            // 이미 답변한 문제인 경우 통계에 반영하지 않음
-            if (isAnswered) {
-                alert('이미 확인한 문제입니다. 새로운 문제를 풀어보세요!');
-                return;
-            }
-            
-            // 답변 완료 표시
-            isAnswered = true;
-            stats.total++;
-            
-            const heatCorrect = heatAnswer === currentProblem.Q;
-            const efficiencyCorrect = efficiencyAnswer === currentProblem.efficiency;
             
             const resultDiv = document.getElementById('result');
+            const isCorrect = choices[selectedChoice] === correctAnswer;
             
-            if (heatCorrect && efficiencyCorrect) {
-                stats.correct++;
-                playSound('correct');
-                resultDiv.className = 'result correct';
+            const effA = ((currentData.A.produced / currentData.supplied) * 100).toFixed(1);
+            const effB = ((currentData.B.produced / currentData.supplied) * 100).toFixed(1);
+            const effC = ((currentData.C.produced / currentData.supplied) * 100).toFixed(1);
+            
+            if (isCorrect) {
+                // 정답 - 강아지들 달려옴
+                resultDiv.className = 'result dogs';
                 resultDiv.innerHTML = `
-                    <div class="celebration">🎉 정답입니다! 🎉</div>
-                    <p><strong>✓ (1) 발생한 열:</strong> ${currentProblem.Q} J</p>
-                    <p><strong>✓ (2) 에너지 효율:</strong> ${currentProblem.efficiency}%</p>
-                    <hr style="margin: 15px 0; border: none; border-top: 1px solid rgba(255,255,255,0.3);">
-                    <p><strong>📝 해설:</strong></p>
-                    <p><strong>(1) 발생한 열 에너지 구하기</strong></p>
-                    <p>• 에너지 보존 법칙에 의해 투입된 총 에너지는 유용하게 사용된 전기 에너지(빛)와 손실된 열 에너지의 합과 같습니다.</p>
-                    <p>• 총 에너지 = 빛 에너지 + 열 에너지</p>
-                    <p>• 따라서, 열 에너지 = 총 에너지 - 빛 에너지</p>
-                    <p>• 열 에너지 = ${currentProblem.Q0} J - ${currentProblem.W} J = <strong>${currentProblem.Q} J</strong></p>
-                    <p style="margin-top: 10px;"><strong>(2) 에너지 효율 구하기</strong></p>
-                    <p>• 에너지 효율은 투입된 에너지 중 유용하게 사용된 에너지의 비율을 백분율로 나타낸 것입니다.</p>
-                    <p>• 에너지 효율(%) = (유용한 에너지 ÷ 투입된 에너지) × 100</p>
-                    <p>• 에너지 효율 = (${currentProblem.W} J ÷ ${currentProblem.Q0} J) × 100 = <strong>${currentProblem.efficiency}%</strong></p>
-                    <p style="margin-top: 10px; background: rgba(255,255,255,0.2); padding: 10px; border-radius: 8px;">💡 <strong>핵심 개념:</strong> 전구의 효율이 ${currentProblem.efficiency}%라는 것은 투입된 에너지의 ${currentProblem.efficiency}%만 빛으로 전환되고, 나머지 ${100-currentProblem.efficiency}%는 열로 손실됨을 의미합니다.</p>
-                `;
-                checkBadges();
-            } else {
-                playSound('incorrect');
-                resultDiv.className = 'result incorrect';
-                resultDiv.innerHTML = `
-                    <div style="text-align: center; font-size: 30px;">😢</div>
-                    <p><strong>${heatCorrect ? '✓' : '✗'} (1) 발생한 열:</strong> 정답은 ${currentProblem.Q} J입니다</p>
-                    <p><strong>${efficiencyCorrect ? '✓' : '✗'} (2) 에너지 효율:</strong> 정답은 ${currentProblem.efficiency}%입니다</p>
-                    <hr style="margin: 15px 0; border: none; border-top: 1px solid rgba(211, 47, 47, 0.3);">
-                    <p><strong>📝 해설:</strong></p>
-                    <p><strong>(1) 발생한 열 에너지 구하기</strong></p>
-                    <p>• 에너지 보존 법칙에 의해 투입된 총 에너지는 유용하게 사용된 전기 에너지(빛)와 손실된 열 에너지의 합과 같습니다.</p>
-                    <p>• 총 에너지 = 빛 에너지 + 열 에너지</p>
-                    <p>• 따라서, 열 에너지 = 총 에너지 - 빛 에너지</p>
-                    <p>• 열 에너지 = ${currentProblem.Q0} J - ${currentProblem.W} J = <strong>${currentProblem.Q} J</strong></p>
-                    <p style="margin-top: 10px;"><strong>(2) 에너지 효율 구하기</strong></p>
-                    <p>• 에너지 효율은 투입된 에너지 중 유용하게 사용된 에너지의 비율을 백분율로 나타낸 것입니다.</p>
-                    <p>• 에너지 효율(%) = (유용한 에너지 ÷ 투입된 에너지) × 100</p>
-                    <p>• 에너지 효율 = (${currentProblem.W} J ÷ ${currentProblem.Q0} J) × 100 = <strong>${currentProblem.efficiency}%</strong></p>
-                    <p style="margin-top: 10px; background: rgba(211, 47, 47, 0.1); padding: 10px; border-radius: 8px; color: #d32f2f;">💡 <strong>주의:</strong> 효율을 계산할 때는 (유용한 에너지 ÷ 투입된 에너지) × 100을 계산해야 합니다. 열 에너지는 손실된 에너지이므로 효율 계산에 사용하지 않습니다!</p>
-                `;
-            }
-            
-            document.getElementById('heatEnergy').textContent = `${currentProblem.Q} J`;
-            updateStats();
-        }
-
-        function updateStats() {
-            document.getElementById('correctCount').textContent = stats.correct;
-            document.getElementById('totalCount').textContent = stats.total;
-            
-            if (stats.total > 0) {
-                const accuracy = Math.round((stats.correct / stats.total) * 100);
-                document.getElementById('accuracy').textContent = accuracy + '%';
-            } else {
-                document.getElementById('accuracy').textContent = '-';
-            }
-        }
-
-        function checkBadges() {
-            const previousBadges = [...stats.badges];
-            const newBadges = [];
-            
-            badges.forEach(badge => {
-                if (!stats.badges.includes(badge.id) && badge.condition()) {
-                    stats.badges.push(badge.id);
-                    newBadges.push(badge);
-                }
-            });
-            
-            if (newBadges.length > 0) {
-                // 각 새 뱃지마다 애니메이션 표시
-                newBadges.forEach((badge, index) => {
-                    setTimeout(() => {
-                        showBadgeAnimation(badge);
-                    }, index * 2500); // 각 뱃지마다 2.5초 간격
-                });
-            }
-        }
-
-        function showBadgeAnimation(badge) {
-            // 배경 색종이 효과
-            createConfetti();
-            
-            // 뱃지 알림 생성
-            const notification = document.createElement('div');
-            notification.className = 'badge-notification';
-            notification.innerHTML = `
-                <div class="badge-notification-icon">${badge.icon}</div>
-                <div class="badge-notification-title">🎊 새로운 뱃지 획득! 🎊</div>
-                <div class="badge-notification-desc"><strong>${badge.name}</strong></div>
-                <div class="badge-notification-desc" style="margin-top: 10px; color: #999;">${badge.desc}</div>
-            `;
-            
-            document.body.appendChild(notification);
-            
-            // 축하 소리
-            playBadgeSound();
-            
-            // 2초 후 제거
-            setTimeout(() => {
-                notification.style.animation = 'badgePopup 0.3s ease-in reverse';
-                setTimeout(() => {
-                    document.body.removeChild(notification);
-                }, 300);
-            }, 2000);
-        }
-
-        function createConfetti() {
-            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#fdcb6e', '#fd79a8', '#a29bfe'];
-            const confettiCount = 50;
-            
-            for (let i = 0; i < confettiCount; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
-                confetti.style.left = Math.random() * 100 + 'vw';
-                confetti.style.top = '-10px';
-                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.animation = `confettiFall ${2 + Math.random() * 2}s linear forwards`;
-                confetti.style.animationDelay = Math.random() * 0.5 + 's';
-                
-                document.body.appendChild(confetti);
-                
-                setTimeout(() => {
-                    document.body.removeChild(confetti);
-                }, 4500);
-            }
-        }
-
-        function playBadgeSound() {
-            // 화려한 상승 멜로디
-            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-            notes.forEach((freq, i) => {
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
-                
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
-                
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, audioContext.currentTime + i * 0.15);
-                gain.gain.setValueAtTime(0.2, audioContext.currentTime + i * 0.15);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.4);
-                
-                osc.start(audioContext.currentTime + i * 0.15);
-                osc.stop(audioContext.currentTime + i * 0.15 + 0.4);
-            });
-        }
-
-        function showBadges() {
-            const modal = document.getElementById('badgeModal');
-            const grid = document.getElementById('badgeGrid');
-            
-            grid.innerHTML = badges.map(badge => {
-                const earned = stats.badges.includes(badge.id);
-                return `
-                    <div class="badge-item ${earned ? 'earned' : 'locked'}">
-                        <div class="badge-tooltip">${badge.desc}</div>
-                        <div class="badge-icon">${earned ? badge.icon : '🔒'}</div>
-                        <div class="badge-name">${badge.name}</div>
+                    <div class="dogs-animation">🐕🐕🐕 달려온다! 🐕🐕🐕</div>
+                    <div class="character-name">행복한 강아지 무리</div>
+                    <div class="message">
+                        멍멍멍! 🎉 정답이에요! 우와아아! 🐾<br>
+                        강아지들이 와르르 달려와서 꼬리를 흔들고 있어요!<br>
+                        당신 정말 똑똑해요! 간식 줄게요! 멍멍! 🦴✨<br>
+                        강아지들이 너무 좋아해요! 함께 놀아요! 🎾💕
+                    </div>
+                    <div class="explanation">
+                        <strong>📊 효율 계산 과정:</strong><br><br>
+                        <strong>A 발전소 (수력)</strong><br>
+                        • 생산 에너지: ${currentData.A.produced} MJ<br>
+                        • 효율: ${currentData.A.produced} ÷ ${currentData.supplied} = <strong>${effA}%</strong><br><br>
+                        
+                        <strong>B 발전소 (태양광)</strong><br>
+                        • 생산 에너지: ${currentData.B.produced} MJ<br>
+                        • 효율: ${currentData.B.produced} ÷ ${currentData.supplied} = <strong>${effB}%</strong><br><br>
+                        
+                        <strong>C 발전소 (화력)</strong><br>
+                        • 생산 에너지: ${currentData.C.produced} MJ<br>
+                        • 효율: ${currentData.C.produced} ÷ ${currentData.supplied} = <strong>${effC}%</strong><br><br>
+                        
+                        <strong>✅ 정답:</strong> ${correctAnswer}<br><br>
+                        <strong>🐕 강아지들의 신나는 설명:</strong><br>
+                        공급된 에너지가 모두 ${currentData.supplied} MJ로 같을 때,<br>
+                        생산된 전기 에너지가 많을수록 효율이 높답니다!<br>
+                        ${currentData.A.produced}, ${currentData.B.produced}, ${currentData.C.produced}을 비교하면 돼요! 멍멍멍!<br>
+                        우리랑 계속 놀아요! 🐾🎉
                     </div>
                 `;
-            }).join('');
+            } else {
+                // 오답 - 바퀴벌레 떼 습격!
+                resultDiv.className = 'result roaches';
+                resultDiv.innerHTML = `
+                    <div class="roaches-animation">🪳🪳🪳🪳🪳🪳🪳🪳🪳🪳</div>
+                    <div class="roach-sound">바스락바스락... 타닥타닥... 바스락...</div>
+                    <div class="character-name">⚠️ 바퀴벌레 떼 출현!!! ⚠️</div>
+                    <div class="panic-text">
+                        <strong>💨💨 으악! 달려! 달려! 바퀴벌레 떼가 몰려온다! 💨💨</strong><br>
+                        바스락... "틀렸구나... 우리가 왔다..." 타닥타닥...<br>
+                        "도망가면서 우리 설명을 들어라! 바스락바스락!"<br>
+                        타닥타닥... 어디든 따라간다... 바스락바스락...
+                    </div>
+                    <div class="roach-sound">🪳 타닥타닥... 5억 년의 생존 본능... 바스락... 🪳</div>
+                    <div class="message">
+                        바퀴벌레 떼: "바스락... 틀렸다... 타닥..." 🪳<br>
+                        "우린 5억 년을 살아남았다... 타닥타닥..."<br>
+                        "너의 오답도... 우리가 분석했다... 바스락..."<br>
+                        "도망가도 소용없다... 어디든 따라간다... 바스락바스락!" 🪳🪳🪳
+                    </div>
+                    <div class="roach-sound">바스락바스락... 타닥타닥... 바스락...</div>
+                    <div class="explanation">
+                        <strong style="color: #d32f2f;">❌ 당신의 답:</strong> ${choices[selectedChoice]}<br>
+                        <strong style="color: #4caf50;">✅ 정답:</strong> ${correctAnswer}<br><br>
+                        
+                        <strong>🪳 바퀴벌레 떼의 집요한 설명: (치지지직...)</strong><br><br>
+                        
+                        <strong style="color: #6d4c41;">바스락... 계산을 봐라... 타닥타닥...</strong><br><br>
+                        
+                        <strong>A 발전소 (수력)</strong><br>
+                        • 생산: ${currentData.A.produced} MJ<br>
+                        • 효율: ${currentData.A.produced} ÷ ${currentData.supplied} = <strong>${effA}%</strong><br>
+                        타닥... 이해하나? 바스락...<br><br>
+                        
+                        <strong>B 발전소 (태양광)</strong><br>
+                        • 생산: ${currentData.B.produced} MJ<br>
+                        • 효율: ${currentData.B.produced} ÷ ${currentData.supplied} = <strong>${effB}%</strong><br>
+                        바스락... 계속 듣거라... 타닥타닥...<br><br>
+                        
+                        <strong>C 발전소 (화력)</strong><br>
+                        • 생산: ${currentData.C.produced} MJ<br>
+                        • 효율: ${currentData.C.produced} ÷ ${currentData.supplied} = <strong>${effC}%</strong><br>
+                        타닥타닥... 마지막이다... 바스락...<br><br>
+                        
+                        <strong style="color: #6d4c41;">🪳 5억 년 생존의 지혜: (바스락바스락!)</strong><br>
+                        발전 효율 = (생산된 전기 에너지 ÷ 공급된 에너지) × 100%<br>
+                        타닥... 외워라... 바스락...<br><br>
+                        공급된 에너지가 <strong>${currentData.supplied} MJ로 모두 같으니</strong><br>
+                        생산된 전기 에너지를 비교하면 된다! 타닥타닥!<br>
+                        바스락바스락...<br><br>
+                        <strong>크기 순서:</strong> ${currentData.A.produced}, ${currentData.B.produced}, ${currentData.C.produced} MJ<br>
+                        <strong>따라서 정답은:</strong> ${correctAnswer}<br>
+                        바스락... 이제 알겠나? 타닥...<br><br>
+                        <strong style="color: #d32f2f; font-size: 18px;">"다음엔 맞혀라... 우린 또 올 것이다... 바스락바스락!!!"</strong><br>
+                        🪳🪳🪳 타닥타닥... 바스락... 어디든 따라간다... 🪳🪳🪳<br>
+                        💨💨💨 빨리 도망쳐!!!
+                    </div>
+                    <div class="roach-sound">바스락바스락... 타닥타닥... 바스락... 🪳🪳🪳</div>
+                `;
+            }
             
-            document.getElementById('earnedBadges').textContent = stats.badges.length;
-            modal.style.display = 'flex';
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        function closeBadges() {
-            document.getElementById('badgeModal').style.display = 'none';
-        }
-
-        // 초기 문제 생성
-        generateNewProblem();
+        // 페이지 로드 시 첫 문제 생성
+        generateProblem();
     </script>
 </body>
 </html>

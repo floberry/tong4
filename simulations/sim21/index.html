@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 학습 시뮬레이션</title>
+    <title>에너지 효율 문제 연습</title>
     <style>
         * {
             margin: 0;
@@ -13,10 +13,9 @@
         
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
-            line-height: 1.6;
         }
         
         .container {
@@ -24,393 +23,539 @@
             margin: 0 auto;
             background: white;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            padding: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
         
         h1 {
-            color: #11998e;
+            color: #333;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 25px;
             font-size: 24px;
         }
         
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-        
-        .timer-box {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .timer-label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        
-        .timer-display {
-            font-size: 32px;
-            font-weight: bold;
-            color: #11998e;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .question-box {
-            background: #f8f9fa;
+        .problem-box {
+            background: #f8f9ff;
             padding: 20px;
-            border-radius: 15px;
+            border-radius: 12px;
             margin-bottom: 25px;
-            border-left: 5px solid #11998e;
+            border: 2px solid #667eea;
         }
         
-        .question-title {
-            font-weight: bold;
-            margin-bottom: 15px;
+        .problem-text {
             font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .diagram {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .fuel-tank {
+            width: 90px;
+            height: 120px;
+            background: linear-gradient(180deg, #e5e5e5 0%, #cccccc 50%, #b3b3b3 100%);
+            border: 4px solid #666666;
+            border-radius: 15px 15px 8px 8px;
+            margin: 0 auto 40px;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3), inset 0 2px 10px rgba(255,255,255,0.3);
+        }
+        
+        .fuel-tank::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            height: 30px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%);
+            border-radius: 8px;
+        }
+        
+        .fuel-tank::after {
+            content: '공급된\A에너지';
+            white-space: pre;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 13px;
+            font-weight: bold;
+            color: #333333;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+        }
+        
+        .car-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px 0;
+            gap: 20px;
+        }
+        
+        .arrow-down {
+            font-size: 35px;
+            color: #4b5563;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+        
+        .arrow-right {
+            font-size: 35px;
+            color: #666666;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .car {
+            position: relative;
+            width: 180px;
+            height: 100px;
+        }
+        
+        .car-body {
+            width: 160px;
+            height: 50px;
+            background: #8a8a8a;
+            border: 4px solid #2a2a2a;
+            border-radius: 8px 8px 4px 4px;
+            position: absolute;
+            bottom: 25px;
+            left: 10px;
+        }
+        
+        .car-roof {
+            width: 90px;
+            height: 42px;
+            background: #8a8a8a;
+            border: 4px solid #2a2a2a;
+            border-radius: 45% 45% 0 0;
+            position: absolute;
+            bottom: 71px;
+            left: 45px;
+        }
+        
+        .car-window-left {
+            position: absolute;
+            width: 35px;
+            height: 28px;
+            background: #d4d4d4;
+            border: 3px solid #2a2a2a;
+            bottom: 7px;
+            left: 7px;
+            clip-path: polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%);
+        }
+        
+        .car-window-right {
+            position: absolute;
+            width: 35px;
+            height: 28px;
+            background: #d4d4d4;
+            border: 3px solid #2a2a2a;
+            bottom: 7px;
+            right: 7px;
+            clip-path: polygon(0% 0%, 80% 0%, 100% 100%, 0% 100%);
+        }
+        
+        .car-door {
+            position: absolute;
+            width: 2px;
+            height: 35px;
+            background: #2a2a2a;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .car-label {
+            position: absolute;
+            top: 43%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            padding: 5px 14px;
+            border: 3px solid #2a2a2a;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 10;
+        }
+        
+        .car-wheel {
+            width: 32px;
+            height: 32px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 12px;
+            border: 4px solid #0a0a0a;
+        }
+        
+        .car-wheel::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #555555;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .car-wheel::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #555555;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .car-wheel.left {
+            left: 20px;
+        }
+        
+        .car-wheel.right {
+            right: 20px;
+        }
+        
+        .heat-label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333333;
+            white-space: pre;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            padding: 8px 12px;
+            background: rgba(245, 245, 245, 0.9);
+            border-radius: 8px;
+            border: 2px solid #cccccc;
+        }
+        
+        .input-group {
+            margin: 20px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
             color: #333;
         }
         
-        .options {
-            margin: 20px 0;
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
         }
         
-        .option {
-            background: white;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 10px;
-            border: 2px solid #e0e0e0;
-            font-size: 15px;
-            line-height: 1.8;
-        }
-        
-        .option-label {
-            font-weight: bold;
-            color: #11998e;
-            margin-right: 8px;
-        }
-        
-        .choices {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 20px 0;
-        }
-        
-        .choice-btn {
-            padding: 15px;
-            border: 2px solid #11998e;
-            background: white;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            color: #11998e;
-            transition: all 0.3s;
-        }
-        
-        .choice-btn:active {
-            transform: scale(0.95);
-        }
-        
-        .choice-btn.selected {
-            background: #11998e;
-            color: white;
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
         }
         
         .button-group {
             display: flex;
             gap: 10px;
-            margin-top: 25px;
+            margin: 20px 0;
         }
         
-        .btn {
+        button {
             flex: 1;
             padding: 15px;
-            border: none;
-            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
         }
         
         .btn-new {
-            background: #0f7c6f;
+            background: #667eea;
             color: white;
         }
         
         .btn-new:hover {
-            background: #0d6b5f;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
         
         .btn-check {
-            background: #11998e;
+            background: #48bb78;
             color: white;
         }
         
         .btn-check:hover {
-            background: #0f8077;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
         }
         
-        .btn:active {
-            transform: scale(0.98);
-        }
-        
-        .result {
-            margin-top: 25px;
+        .result-box {
+            margin-top: 20px;
             padding: 20px;
-            border-radius: 15px;
-            font-size: 15px;
+            border-radius: 12px;
             display: none;
         }
         
-        .result.show {
+        .result-box.show {
             display: block;
         }
         
-        .result.correct {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            color: #155724;
+        .result-box.correct {
+            background: #c6f6d5;
+            border: 2px solid #48bb78;
         }
         
-        .result.incorrect {
-            background: #f8d7da;
-            border: 2px solid #dc3545;
-            color: #721c24;
+        .result-box.incorrect {
+            background: #fed7d7;
+            border: 2px solid #f56565;
         }
         
         .result-title {
+            font-size: 20px;
             font-weight: bold;
-            font-size: 18px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
         }
         
-        .explanation {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 2px solid rgba(0,0,0,0.1);
+        .result-box.correct .result-title {
+            color: #22543d;
         }
         
-        .explanation-title {
-            font-weight: bold;
-            margin-bottom: 8px;
+        .result-box.incorrect .result-title {
+            color: #742a2a;
+        }
+        
+        .solution {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        .solution-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚡ 에너지 효율 학습</h1>
-        <div class="subtitle">통합과학2 - 에너지 효율 개념 이해</div>
+        <h1>🚗 에너지 효율 문제 연습</h1>
         
-        <div class="timer-box">
-            <div class="timer-label">⏱️ 소요 시간</div>
-            <div class="timer-display" id="timer">00:00</div>
+        <div class="problem-box">
+            <div class="problem-text">
+                그림은 자동차 엔진 A와 B가 같은 양의 에너지를 공급받아 일을 하고 열에너지를 방출하는 모습을 나타낸 것이다. 공급된 에너지가 운동 에너지로 전환되었을 때의 에너지 효율은 A가 B의 <strong><span id="ratio"></span>배</strong>이고 방출한 열에너지는 A가 B의 <strong><span id="heatRatio"></span>배</strong>라 하면, A의 열효율은? 
+                <br>(단, A, B에 공급된 에너지는 모두 운동 에너지와 열에너지로만 전환된다.)
+            </div>
+            
+            <div class="diagram">
+                <div class="fuel-tank"></div>
+                
+                <div style="display: flex; justify-content: space-around; align-items: flex-start;">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="arrow-down">↓</div>
+                        <div class="car-row">
+                            <div class="car">
+                                <div class="car-roof">
+                                    <div class="car-window-left"></div>
+                                    <div class="car-window-right"></div>
+                                </div>
+                                <div class="car-body"></div>
+                                <div class="car-door"></div>
+                                <div class="car-label">엔진 A</div>
+                                <div class="car-wheel left"></div>
+                                <div class="car-wheel right"></div>
+                            </div>
+                            <div class="arrow-right">→</div>
+                            <div class="heat-label">방출된<br>열에너지</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: space-around; align-items: flex-start; margin-top: 20px;">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="arrow-down">↓</div>
+                        <div class="car-row">
+                            <div class="car">
+                                <div class="car-roof">
+                                    <div class="car-window-left"></div>
+                                    <div class="car-window-right"></div>
+                                </div>
+                                <div class="car-body"></div>
+                                <div class="car-door"></div>
+                                <div class="car-label">엔진 B</div>
+                                <div class="car-wheel left"></div>
+                                <div class="car-wheel right"></div>
+                            </div>
+                            <div class="arrow-right">→</div>
+                            <div class="heat-label">방출된<br>열에너지</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         
-        <div class="question-box">
-            <div class="question-title">10. 에너지 효율에 대한 설명으로 옳은 것만을 [보기]에서 있는 대로 고른 것은?</div>
-            
-            <div class="options">
-                <div class="option">
-                    <span class="option-label">ㄱ.</span><span id="option-a"></span>
-                </div>
-                <div class="option">
-                    <span class="option-label">ㄴ.</span><span id="option-b"></span>
-                </div>
-                <div class="option">
-                    <span class="option-label">ㄷ.</span><span id="option-c"></span>
-                </div>
-            </div>
-            
-            <div style="font-weight: bold; margin: 20px 0 10px 0; color: #333;">정답 선택:</div>
-            <div class="choices">
-                <button class="choice-btn" onclick="selectChoice('ㄱ')">① ㄱ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄴ')">② ㄴ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄷ')">③ ㄷ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄱ,ㄴ')">④ ㄱ, ㄴ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄱ,ㄷ')">⑤ ㄱ, ㄷ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄴ,ㄷ')">⑥ ㄴ, ㄷ</button>
-                <button class="choice-btn" onclick="selectChoice('ㄱ,ㄴ,ㄷ')">⑦ ㄱ, ㄴ, ㄷ</button>
-            </div>
+        <div class="input-group">
+            <label for="answer">A의 열효율 (%):</label>
+            <input type="number" id="answer" placeholder="답을 입력하세요" step="0.01">
         </div>
         
         <div class="button-group">
-            <button class="btn btn-new" onclick="newQuestion()">🔄 새 문제</button>
-            <button class="btn btn-check" onclick="checkAnswer()">✓ 정답 확인</button>
+            <button class="btn-new" onclick="generateProblem()">새 문제</button>
+            <button class="btn-check" onclick="checkAnswer()">정답 확인</button>
         </div>
         
-        <div id="result" class="result"></div>
+        <div id="result" class="result-box"></div>
     </div>
     
     <script>
-        const questions = [
-            {
-                options: [
-                    "에너지 효율은 공급한 전체 에너지에 대한 열에너지 등으로 버려진 에너지의 비율이다.",
-                    "에너지 효율이 높은 제품은 같은 효과를 내는 데 더 적은 에너지를 사용한다.",
-                    "에너지 효율은 경우에 따라 100% 이상도 가능하다."
-                ],
-                correct: ["ㄴ"],
-                explanation: "에너지 효율은 공급한 에너지 중 유용하게 사용된 에너지의 비율입니다. ㄱ은 틀렸습니다(버려진 에너지의 비율이 아닌 유용하게 사용된 비율). ㄴ은 옳습니다. ㄷ은 틀렸습니다(에너지 효율은 100%를 초과할 수 없음)."
-            },
-            {
-                options: [
-                    "에너지 효율이 높을수록 같은 일을 하는 데 필요한 에너지가 적다.",
-                    "에너지 효율이 100%라는 것은 공급한 에너지를 모두 유용하게 사용했다는 것을 의미한다.",
-                    "에너지 효율이 낮은 기기는 에너지 손실이 적다."
-                ],
-                correct: ["ㄱ,ㄴ"],
-                explanation: "ㄱ은 옳습니다(효율이 높으면 낭비가 적어 필요 에너지가 감소). ㄴ도 옳습니다(100% 효율은 모든 에너지를 유용하게 사용). ㄷ은 틀렸습니다(효율이 낮으면 손실이 많음)."
-            },
-            {
-                options: [
-                    "에너지 효율 등급이 1등급인 제품이 5등급인 제품보다 에너지를 더 많이 소비한다.",
-                    "에너지 효율을 높이면 같은 양의 에너지로 더 많은 일을 할 수 있다.",
-                    "에너지 효율은 (유용하게 사용된 에너지 / 공급한 전체 에너지) × 100으로 계산한다."
-                ],
-                correct: ["ㄴ,ㄷ"],
-                explanation: "ㄱ은 틀렸습니다(1등급이 효율이 높아 에너지를 덜 소비). ㄴ은 옳습니다. ㄷ도 옳습니다(에너지 효율의 정의)."
-            },
-            {
-                options: [
-                    "모든 에너지 전환 과정에서 에너지 효율은 100%이다.",
-                    "에너지 효율을 높이면 환경 오염을 줄일 수 있다.",
-                    "에너지 소비 효율 등급 제도는 소비자가 에너지 효율이 높은 제품을 선택하는 데 도움을 준다."
-                ],
-                correct: ["ㄴ,ㄷ"],
-                explanation: "ㄱ은 틀렸습니다(에너지 전환 시 항상 일부가 열로 손실되어 100%는 불가능). ㄴ은 옳습니다(효율이 높으면 에너지 사용량이 줄어 오염 감소). ㄷ도 옳습니다."
-            },
-            {
-                options: [
-                    "에너지 효율이 높은 기기는 버려지는 열에너지의 양이 많다.",
-                    "에너지 효율이 20%라는 것은 공급한 에너지의 20%만 유용하게 사용되었다는 의미이다.",
-                    "에너지가 보존되므로 에너지 효율을 높일 필요가 없다."
-                ],
-                correct: ["ㄴ"],
-                explanation: "ㄱ은 틀렸습니다(효율이 높으면 버려지는 에너지가 적음). ㄴ은 옳습니다(효율의 정의). ㄷ은 틀렸습니다(에너지가 보존되어도 유용한 에너지는 감소하므로 효율을 높여야 함)."
-            },
-            {
-                options: [
-                    "공급한 에너지의 양이 같을 때, 에너지 효율이 높을수록 유용하게 사용되는 에너지의 양이 많다.",
-                    "에너지 효율이 낮은 기기를 사용하면 전기 요금이 절약된다.",
-                    "열기관의 에너지 효율은 항상 100%에 가깝다."
-                ],
-                correct: ["ㄱ"],
-                explanation: "ㄱ은 옳습니다(효율이 높으면 같은 에너지로 더 많이 유용하게 사용). ㄴ은 틀렸습니다(효율이 낮으면 더 많은 에너지를 소비해 요금 증가). ㄷ은 틀렸습니다(열기관은 효율이 낮음)."
+        let currentProblem = {};
+        
+        function generateProblem() {
+            // 비율 범위: 1.2 ~ 2.0 (0.1 단위)
+            const ratios = [];
+            for (let i = 12; i <= 20; i++) {
+                ratios.push(i / 10);
             }
-        ];
-        
-        let currentQuestion = 0;
-        let selectedAnswer = null;
-        let timerInterval = null;
-        let seconds = 0;
-        
-        function startTimer() {
-            stopTimer();
-            seconds = 0;
-            updateTimerDisplay();
-            timerInterval = setInterval(() => {
-                seconds++;
-                updateTimerDisplay();
-            }, 1000);
-        }
-        
-        function stopTimer() {
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
+            const ratio = ratios[Math.floor(Math.random() * ratios.length)];
+            
+            // 열 비율 범위: 0.5 ~ 0.9 (0.1 단위)
+            const heatRatios = [];
+            for (let i = 5; i <= 9; i++) {
+                heatRatios.push(i / 10);
             }
-        }
-        
-        function updateTimerDisplay() {
-            const mins = Math.floor(seconds / 60);
-            const secs = seconds % 60;
-            document.getElementById('timer').textContent = 
-                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        }
-        
-        function loadQuestion() {
-            const q = questions[currentQuestion];
-            document.getElementById('option-a').textContent = q.options[0];
-            document.getElementById('option-b').textContent = q.options[1];
-            document.getElementById('option-c').textContent = q.options[2];
+            const heatRatio = heatRatios[Math.floor(Math.random() * heatRatios.length)];
             
-            document.querySelectorAll('.choice-btn').forEach(btn => {
-                btn.classList.remove('selected');
-            });
+            // 공급된 에너지를 100으로 가정
+            const totalEnergy = 100;
             
-            selectedAnswer = null;
-            document.getElementById('result').classList.remove('show');
-            startTimer();
-        }
-        
-        function selectChoice(choice) {
-            selectedAnswer = choice;
-            document.querySelectorAll('.choice-btn').forEach(btn => {
-                btn.classList.remove('selected');
-            });
-            event.target.classList.add('selected');
+            // B의 운동 에너지를 설정 (10~30 범위)
+            const kineticB = 10 + Math.floor(Math.random() * 21);
+            
+            // A의 운동 에너지 = B의 운동 에너지 × ratio
+            const kineticA = kineticB * ratio;
+            
+            // B의 열에너지
+            const heatB = totalEnergy - kineticB;
+            
+            // A의 열에너지 = B의 열에너지 × heatRatio
+            const heatA = heatB * heatRatio;
+            
+            // A의 열효율 = (A의 운동 에너지 / (A의 운동 에너지 + A의 열에너지)) × 100
+            const efficiencyA = (kineticA / (kineticA + heatA)) * 100;
+            
+            currentProblem = {
+                ratio: ratio,
+                heatRatio: heatRatio,
+                kineticA: kineticA,
+                kineticB: kineticB,
+                heatA: heatA,
+                heatB: heatB,
+                totalEnergy: totalEnergy,
+                answer: Math.round(efficiencyA * 100) / 100
+            };
+            
+            document.getElementById('ratio').textContent = ratio;
+            document.getElementById('heatRatio').textContent = heatRatio;
+            document.getElementById('answer').value = '';
+            document.getElementById('result').classList.remove('show', 'correct', 'incorrect');
         }
         
         function checkAnswer() {
-            if (!selectedAnswer) {
-                alert('답을 선택해주세요!');
+            const userAnswer = parseFloat(document.getElementById('answer').value);
+            const resultBox = document.getElementById('result');
+            
+            if (isNaN(userAnswer)) {
+                alert('답을 입력해주세요!');
                 return;
             }
             
-            stopTimer();
+            const isCorrect = Math.abs(userAnswer - currentProblem.answer) < 0.5;
             
-            const q = questions[currentQuestion];
-            const resultDiv = document.getElementById('result');
-            const isCorrect = q.correct.includes(selectedAnswer);
+            resultBox.classList.remove('correct', 'incorrect');
+            resultBox.classList.add('show', isCorrect ? 'correct' : 'incorrect');
             
-            resultDiv.classList.remove('correct', 'incorrect');
-            resultDiv.classList.add(isCorrect ? 'correct' : 'incorrect');
+            const p = currentProblem;
             
-            const timeText = `⏱️ 소요 시간: ${document.getElementById('timer').textContent}`;
-            
-            if (isCorrect) {
-                resultDiv.innerHTML = `
-                    <div class="result-title">🎉 정답입니다!</div>
-                    <div>훌륭합니다! 에너지 효율 개념을 잘 이해하고 계시네요.</div>
-                    <div style="margin-top: 10px; font-weight: bold; color: #11998e;">${timeText}</div>
-                    <div class="explanation">
-                        <div class="explanation-title">📝 해설:</div>
-                        <div>${q.explanation}</div>
+            resultBox.innerHTML = `
+                <div class="result-title">${isCorrect ? '✅ 정답입니다!' : '❌ 틀렸습니다!'}</div>
+                <div class="solution">
+                    <div class="solution-step">
+                        <strong>📝 풀이:</strong><br>
+                        A와 B에 공급된 에너지를 E라고 하자.
                     </div>
-                `;
-            } else {
-                resultDiv.innerHTML = `
-                    <div class="result-title">❌ 오답입니다</div>
-                    <div>정답: ${q.correct.join(', ')}</div>
-                    <div style="margin-top: 10px; font-weight: bold; color: #dc3545;">${timeText}</div>
-                    <div class="explanation">
-                        <div class="explanation-title">📝 해설:</div>
-                        <div>${q.explanation}</div>
+                    
+                    <div class="solution-step">
+                        <strong>1단계: B의 운동 에너지와 열에너지 설정</strong><br>
+                        • B의 운동 에너지를 K<sub>B</sub>라 하면<br>
+                        • B의 열에너지: Q<sub>B</sub> = E - K<sub>B</sub>
                     </div>
-                `;
-            }
-            
-            resultDiv.classList.add('show');
+                    
+                    <div class="solution-step">
+                        <strong>2단계: A의 운동 에너지 계산</strong><br>
+                        • A의 에너지 효율이 B의 ${p.ratio}배이므로<br>
+                        • A의 운동 에너지: K<sub>A</sub> = ${p.ratio} × K<sub>B</sub>
+                    </div>
+                    
+                    <div class="solution-step">
+                        <strong>3단계: A의 열에너지 계산</strong><br>
+                        • A가 방출한 열에너지가 B의 ${p.heatRatio}배이므로<br>
+                        • Q<sub>A</sub> = ${p.heatRatio} × Q<sub>B</sub> = ${p.heatRatio} × (E - K<sub>B</sub>)
+                    </div>
+                    
+                    <div class="solution-step">
+                        <strong>4단계: 에너지 보존 법칙 적용</strong><br>
+                        • A에 대해: E = K<sub>A</sub> + Q<sub>A</sub><br>
+                        • E = ${p.ratio}K<sub>B</sub> + ${p.heatRatio}(E - K<sub>B</sub>)<br>
+                        • E = ${p.ratio}K<sub>B</sub> + ${p.heatRatio}E - ${p.heatRatio}K<sub>B</sub><br>
+                        • E - ${p.heatRatio}E = ${p.ratio - p.heatRatio}K<sub>B</sub><br>
+                        • ${1 - p.heatRatio}E = ${p.ratio - p.heatRatio}K<sub>B</sub><br>
+                        • K<sub>B</sub> = ${((1 - p.heatRatio) / (p.ratio - p.heatRatio)).toFixed(3)}E
+                    </div>
+                    
+                    <div class="solution-step">
+                        <strong>5단계: A의 열효율 계산</strong><br>
+                        • K<sub>A</sub> = ${p.ratio} × ${((1 - p.heatRatio) / (p.ratio - p.heatRatio)).toFixed(3)}E = ${(p.ratio * (1 - p.heatRatio) / (p.ratio - p.heatRatio)).toFixed(3)}E<br>
+                        • Q<sub>A</sub> = E - K<sub>A</sub> = ${(1 - p.ratio * (1 - p.heatRatio) / (p.ratio - p.heatRatio)).toFixed(3)}E<br>
+                        • A의 열효율 = K<sub>A</sub> / E × 100<br>
+                        • = ${(p.ratio * (1 - p.heatRatio) / (p.ratio - p.heatRatio)).toFixed(3)} × 100<br>
+                        • = <strong>${p.answer}%</strong>
+                    </div>
+                    
+                    <div class="solution-step" style="background: #fffbeb; border: 2px solid #f59e0b;">
+                        <strong>💡 정답: ${p.answer}%</strong>
+                    </div>
+                </div>
+            `;
         }
         
-        function newQuestion() {
-            currentQuestion = (currentQuestion + 1) % questions.length;
-            loadQuestion();
-        }
-        
-        loadQuestion();
+        // 페이지 로드 시 첫 문제 생성
+        generateProblem();
     </script>
 </body>
 </html>

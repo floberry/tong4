@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우주 에너지 연구소 🌌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: galaxyMove 15s ease infinite;
+            min-height: 100vh;
+            padding: 15px;
+            line-height: 1.8;
+            font-size: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @keyframes galaxyMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(15, 12, 41, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(147, 112, 219, 0.5), 
+                        0 0 50px rgba(135, 206, 250, 0.3),
+                        inset 0 0 50px rgba(147, 112, 219, 0.1);
+            border: 2px solid rgba(147, 112, 219, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .cosmic-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(147, 112, 219, 0.3), transparent);
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-30%, -70%) scale(1.2); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .cosmic-title {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: rotate 10s linear infinite;
+            display: inline-block;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            background: linear-gradient(45deg, #9370db, #87ceeb, #ffd700, #9370db);
+            background-size: 300% 300%;
+            animation: gradientShift 5s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(147, 112, 219, 0.8);
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .subtitle {
+            color: #87ceeb;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(135, 206, 250, 0.8);
+        }
+        
+        .problem-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffd700;
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(147, 112, 219, 0.3);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+        
+        .problem-box {
+            background: rgba(30, 30, 60, 0.6);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(147, 112, 219, 0.4);
+            box-shadow: 0 4px 20px rgba(147, 112, 219, 0.3),
+                        inset 0 0 20px rgba(135, 206, 250, 0.1);
+        }
+        
+        .problem-text {
+            margin-bottom: 15px;
+            line-height: 1.8;
+            color: #e0e0ff;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: rgba(20, 20, 40, 0.8);
+            font-size: 0.9em;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(135, 206, 250, 0.2);
+        }
+        
+        th, td {
+            border: 1px solid rgba(147, 112, 219, 0.5);
+            padding: 10px 8px;
+            text-align: center;
+            color: #e0e0ff;
+        }
+        
+        th {
+            background: linear-gradient(135deg, rgba(147, 112, 219, 0.6), rgba(135, 206, 250, 0.6));
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        td:first-child {
+            font-weight: bold;
+            background: rgba(147, 112, 219, 0.2);
+            width: 80px;
+        }
+        
+        td:nth-child(2) {
+            width: 100px;
+        }
+        
+        td:last-child {
+            text-align: left;
+            padding-left: 12px;
+        }
+        
+        .question {
+            margin-top: 20px;
+            padding: 15px;
+            line-height: 1.8;
+            background: rgba(147, 112, 219, 0.2);
+            border-radius: 15px;
+            border-left: 4px solid #ffd700;
+            color: #e0e0ff;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+        
+        .point {
+            color: #ffd700;
+            font-size: 0.95em;
+            margin-top: 5px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+        
+        .choices {
+            margin: 20px 0;
+        }
+        
+        .choice {
+            background: rgba(30, 30, 60, 0.6);
+            border: 2px solid rgba(147, 112, 219, 0.5);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(135, 206, 250, 0.2);
+            color: #e0e0ff;
+        }
+        
+        .choice-number {
+            font-weight: bold;
+            margin-right: 8px;
+            min-width: 25px;
+            color: #87ceeb;
+            font-size: 1.1em;
+        }
+        
+        .choice:hover {
+            background: rgba(147, 112, 219, 0.4);
+            border-color: #ffd700;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+        }
+        
+        .choice.selected {
+            background: linear-gradient(135deg, rgba(147, 112, 219, 0.8), rgba(135, 206, 250, 0.8));
+            border-color: #ffd700;
+            color: white;
+            font-weight: bold;
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+        
+        .choice.correct {
+            background: linear-gradient(135deg, rgba(0, 255, 127, 0.6), rgba(50, 205, 50, 0.6));
+            border-color: #00ff7f;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(0, 255, 127, 0.6);
+        }
+        
+        .choice.incorrect {
+            background: linear-gradient(135deg, rgba(255, 69, 0, 0.6), rgba(220, 20, 60, 0.6));
+            border-color: #ff4500;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.6);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1em;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .new-problem-btn {
+            background: linear-gradient(135deg, #4169e1, #87ceeb);
+            color: white;
+            border: 2px solid rgba(135, 206, 250, 0.5);
+        }
+        
+        .new-problem-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(135, 206, 250, 0.6);
+        }
+        
+        .check-answer-btn {
+            background: linear-gradient(135deg, #9370db, #ba55d3);
+            color: white;
+            border: 2px solid rgba(186, 85, 211, 0.5);
+        }
+        
+        .check-answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(147, 112, 219, 0.6);
+        }
+        
+        .check-answer-btn:disabled {
+            background: linear-gradient(135deg, #555, #777);
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.5;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 25px;
+            border-radius: 20px;
+            display: none;
+            animation: cosmicAppear 0.8s;
+            position: relative;
+        }
+        
+        @keyframes cosmicAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-30px);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result.correct {
+            background: linear-gradient(135deg, rgba(0, 255, 127, 0.3), rgba(50, 205, 50, 0.3));
+            border: 3px solid #00ff7f;
+            box-shadow: 0 0 40px rgba(0, 255, 127, 0.5);
+        }
+        
+        .result.incorrect {
+            background: linear-gradient(135deg, rgba(255, 69, 0, 0.3), rgba(220, 20, 60, 0.3));
+            border: 3px solid #ff4500;
+            box-shadow: 0 0 40px rgba(255, 69, 0, 0.5);
+        }
+        
+        .result-emoji {
+            font-size: 60px;
+            margin-bottom: 15px;
+            display: block;
+            animation: emojiSpin 1s;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8));
+        }
+        
+        @keyframes emojiSpin {
+            0% { transform: rotate(0deg) scale(0); opacity: 0; }
+            50% { transform: rotate(180deg) scale(1.3); }
+            100% { transform: rotate(360deg) scale(1); opacity: 1; }
+        }
+        
+        .result-text {
+            color: white;
+            font-size: 1.1em;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .solution {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(30, 30, 60, 0.6);
+            border-radius: 20px;
+            border: 2px solid rgba(147, 112, 219, 0.5);
+            box-shadow: inset 0 0 20px rgba(135, 206, 250, 0.1);
+        }
+        
+        .solution h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+        
+        .solution-step {
+            margin: 12px 0;
+            padding: 12px;
+            line-height: 1.7;
+            background: rgba(147, 112, 219, 0.2);
+            border-radius: 10px;
+            border-left: 4px solid #87ceeb;
+            color: #e0e0ff;
+        }
+        
+        .formula {
+            background: linear-gradient(135deg, rgba(147, 112, 219, 0.3), rgba(135, 206, 250, 0.3));
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            font-weight: bold;
+            color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+        
+        .efficiency-calc {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 165, 0, 0.2));
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+            font-weight: bold;
+            color: #e0e0ff;
+        }
+        
+        .cosmic-footer {
+            text-align: center;
+            font-size: 30px;
+            margin-top: 20px;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="cosmic-glow" style="top: 20%; left: 30%;"></div>
+    <div class="cosmic-glow" style="top: 60%; right: 20%;"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="cosmic-title">🌌</div>
+            <h1>✨ 우주 에너지 연구소 ✨</h1>
+            <div class="subtitle">무한한 우주에서 에너지의 비밀을 풀어보세요 🚀</div>
+        </div>
+        
+        <div class="problem-number">🪐 미션 10</div>
+        
+        <div class="problem-box">
+            <div class="problem-text">표는 전기 에너지를 생산하는 발전소 A, B, C에 대한 자료이다.</div>
+            
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>발전소</th>
+                        <th>발전 방식</th>
+                        <th>특징</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+            
+            <div class="question">
+                공급된 에너지의 양이 같을 때, A, B, C에서 생산하는 전기 에너지의 양을 옳게 비교한 것은?
+                <div class="point">⭐ [1.5점]</div>
+            </div>
+        </div>
+        
+        <div class="choices" id="choices"></div>
+        
+        <div class="buttons">
+            <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새로운 미션</button>
+            <button class="check-answer-btn" id="checkBtn" onclick="checkAnswer()" disabled>🚀 정답 확인</button>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="cosmic-footer">✨ 🌠 ✨</div>
+    </div>
+
+    <script>
+        // 별 생성
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        createStars();
+        
+        let currentProblem = null;
+        let selectedChoice = null;
+        let answered = false;
+
+        function generateNewProblem() {
+            answered = false;
+            selectedChoice = null;
+            
+            const types = [
+                { name: '수력 발전', prefix: '높은 곳에서 떨어지는 물의 역학적 에너지' },
+                { name: '태양광 발전', prefix: '태양 전지를 비추는 빛의 에너지가' },
+                { name: '화력 발전', prefix: '화석 연료', isFuel: true },
+                { name: '풍력 발전', prefix: '바람의 운동 에너지' },
+                { name: '원자력 발전', prefix: '핵분열 반응의 에너지' }
+            ];
+            
+            const selected = [...types].sort(() => Math.random() - 0.5).slice(0, 3);
+            
+            const efficiencies = [];
+            while (efficiencies.length < 3) {
+                const eff = (Math.floor(Math.random() * 17) + 2) * 5;
+                if (!efficiencies.includes(eff)) {
+                    efficiencies.push(eff);
+                }
+            }
+            
+            currentProblem = {
+                plants: selected.map((type, i) => ({
+                    name: String.fromCharCode(65 + i),
+                    type: type.name,
+                    prefix: type.prefix,
+                    isFuel: type.isFuel || false,
+                    efficiency: efficiencies[i]
+                }))
+            };
+            
+            const sorted = [...currentProblem.plants].sort((a, b) => b.efficiency - a.efficiency);
+            currentProblem.answer = sorted.map(p => p.name).join(' > ');
+            
+            displayProblem();
+            generateChoices();
+            
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('checkBtn').disabled = true;
+        }
+
+        function displayProblem() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            currentProblem.plants.forEach(plant => {
+                const row = document.createElement('tr');
+                let description = '';
+                
+                if (plant.isFuel) {
+                    const perGram = Math.floor(Math.random() * 30) + 20;
+                    const weight = Math.floor(Math.random() * 50) + 50;
+                    const totalInput = perGram * weight;
+                    const output = (totalInput * plant.efficiency / 100 / 1000).toFixed(1);
+                    description = `1 g당 ${perGram} kJ의 화학 에너지를 가진 ${plant.prefix} ${weight} kg을 사용하여 ${output} MJ의 전기 에너지를 생산한다.`;
+                } else if (plant.type === '태양광 발전') {
+                    const input = (Math.floor(Math.random() * 90) + 10) * 100;
+                    const output = (input * plant.efficiency / 100 * 1000).toFixed(0);
+                    description = `${plant.prefix} ${input} kJ일 때, ${output} J의 전기 에너지를 생산한다.`;
+                } else {
+                    const input = Math.floor(Math.random() * 90) + 10;
+                    const output = (input * plant.efficiency / 100).toFixed(1);
+                    description = `${plant.prefix} ${input} MJ당 ${output} MJ의 전기 에너지를 생산한다.`;
+                }
+                
+                row.innerHTML = `
+                    <td>${plant.name}</td>
+                    <td>${plant.type}</td>
+                    <td>${description}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function generateChoices() {
+            const div = document.getElementById('choices');
+            div.innerHTML = '';
+            
+            const combinations = [
+                'A > B > C', 'A > C > B', 'B > A > C',
+                'B > C > A', 'C > A > B', 'C > B > A'
+            ];
+            
+            const numbers = ['①', '②', '③', '④', '⑤'];
+            
+            combinations.slice(0, 5).forEach((combo, i) => {
+                const choice = document.createElement('div');
+                choice.className = 'choice';
+                choice.innerHTML = `<span class="choice-number">${numbers[i]}</span><span>${combo}</span>`;
+                choice.onclick = () => selectChoice(choice, combo);
+                div.appendChild(choice);
+            });
+        }
+
+        function selectChoice(element, value) {
+            if (answered) return;
+            document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedChoice = value;
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            if (!selectedChoice || answered) return;
+            
+            answered = true;
+            document.getElementById('checkBtn').disabled = true;
+            
+            const isCorrect = selectedChoice === currentProblem.answer;
+            const resultDiv = document.getElementById('result');
+            
+            document.querySelectorAll('.choice').forEach(choice => {
+                const text = choice.querySelector('span:last-child').textContent;
+                if (text === currentProblem.answer) {
+                    choice.classList.add('correct');
+                } else if (text === selectedChoice && !isCorrect) {
+                    choice.classList.add('incorrect');
+                }
+            });
+            
+            resultDiv.className = 'result show ' + (isCorrect ? 'correct' : 'incorrect');
+            
+            const emoji = isCorrect ? '😺 😸 😻' : '👽 🛸 💫';
+            const message = isCorrect 
+                ? '<div class="result-text"><strong>🎊 완벽합니다! 🎊</strong><br>우주 고양이들이 당신의 지혜에 감탄하고 있어요!</div>' 
+                : `<div class="result-text"><strong>⚠️ 외계인이 당신을 우주로 방출합니다! ⚠️</strong><br>정답은 <strong>${currentProblem.answer}</strong> 입니다!<br>다시 지구로 돌아와 도전하세요! 🌍</div>`;
+            
+            resultDiv.innerHTML = `<span class="result-emoji">${emoji}</span>${message}`;
+            
+            const solution = document.createElement('div');
+            solution.className = 'solution';
+            
+            const sorted = [...currentProblem.plants].sort((a, b) => b.efficiency - a.efficiency);
+            
+            solution.innerHTML = `
+                <h3>🔬 우주 연구소의 분석 결과</h3>
+                <div class="solution-step">
+                    <strong>💫 핵심 원리:</strong> 공급된 에너지가 같을 때, 효율이 높을수록 더 많은 전기 에너지를 생성합니다.
+                </div>
+                <div class="formula">⚡ 효율 = (생산된 전기 에너지 / 공급된 에너지) × 100%</div>
+                <div class="solution-step"><strong>🔍 각 발전소의 효율 분석:</strong></div>
+                ${currentProblem.plants.map(p => `
+                    <div class="efficiency-calc">
+                        <strong>${p.name} (${p.type}):</strong> 효율 = ${p.efficiency}%
+                    </div>
+                `).join('')}
+                <div class="solution-step">
+                    <strong>📊 효율 등급:</strong><br>
+                    ${sorted[0].name} (${sorted[0].efficiency}%) > ${sorted[1].name} (${sorted[1].efficiency}%) > ${sorted[2].name} (${sorted[2].efficiency}%)
+                </div>
+                <div class="solution-step">
+                    <strong>🎯 최종 결론:</strong> 전기 에너지 생산량은<br>
+                    <strong style="color: #ffd700; font-size: 1.2em; text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);">${currentProblem.answer}</strong>
+                </div>
+            `;
+            resultDiv.appendChild(solution);
+        }
+
+        generateNewProblem();
+    </script>
+</body>
+</html>

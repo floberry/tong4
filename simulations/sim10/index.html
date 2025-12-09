@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에너지 효율 시뮬레이션</title>
+    <title>에너지 효율 실험실</title>
     <style>
         * {
             margin: 0;
@@ -12,714 +12,1609 @@
         }
         
         body {
-            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
-            background: #f5f5f5;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
             min-height: 100vh;
             padding: 20px;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88, 0 0 60px #00ff88; }
+            50% { box-shadow: 0 0 30px #00ff88, 0 0 60px #00ff88, 0 0 90px #00ff88; }
+        }
+        
+        @keyframes spark {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
         }
         
         .container {
-            background: white;
+            background: rgba(20, 20, 40, 0.95);
+            border: 3px solid #00ff88;
+            border-radius: 20px;
+            padding: 30px;
             max-width: 500px;
             width: 100%;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            border: 1px solid #ddd;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.5), inset 0 0 20px rgba(0, 255, 136, 0.1);
+            position: relative;
+            animation: glow 3s infinite;
         }
         
-        .header {
-            background: #2c3e50;
+        .container::before {
+            content: '⚠';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: #ff3366;
             color: white;
-            padding: 20px;
-            text-align: center;
-            border-bottom: 3px solid #000;
-        }
-
-        .header h1 {
-            font-size: 22px;
-            margin-bottom: 5px;
-        }
-
-        .header .subtitle {
-            font-size: 13px;
-            color: #bdc3c7;
-        }
-
-        .problem-selector {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 0;
-            border-bottom: 2px solid #000;
-        }
-
-        .problem-btn {
-            padding: 12px;
+            padding: 5px 15px;
+            border-radius: 20px;
             font-size: 14px;
             font-weight: bold;
-            border: none;
-            border-right: 1px solid #ddd;
-            border-bottom: 1px solid #ddd;
-            background: #f8f9fa;
-            color: #495057;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .problem-btn:hover {
-            background: #e9ecef;
-        }
-
-        .problem-btn.active {
-            background: #2c3e50;
-            color: white;
-            border-bottom: 3px solid #000;
-        }
-
-        .problem-btn:nth-child(5n) {
-            border-right: none;
+            animation: float 3s ease-in-out infinite;
         }
         
-        .content {
-            padding: 25px;
-        }
-
-        .problem-number {
-            font-size: 18px;
+        .container::after {
+            content: '⚠';
+            position: absolute;
+            top: -15px;
+            right: 20px;
+            background: #ff3366;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
             font-weight: bold;
-            margin-bottom: 15px;
-            color: #000;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #000;
+            animation: float 3s ease-in-out infinite;
+            animation-delay: 1.5s;
         }
-
-        .problem-text {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #212529;
+        
+        h1 {
+            color: #00ff88;
+            font-size: 26px;
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        .subtitle {
+            color: #ff3366;
+            text-align: center;
+            font-size: 12px;
             margin-bottom: 20px;
+            letter-spacing: 2px;
         }
         
-        .energy-display {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 15px 0;
-            border: 1px solid #dee2e6;
-        }
-        
-        .energy-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .experiment-status {
+            background: rgba(255, 51, 102, 0.2);
+            border: 2px dashed #ff3366;
+            border-radius: 10px;
             padding: 10px;
-            margin: 8px 0;
-            background: white;
-            border-radius: 3px;
+            text-align: center;
+            color: #ff3366;
             font-size: 14px;
-            border: 1px solid #dee2e6;
+            margin-bottom: 20px;
+            animation: float 4s ease-in-out infinite;
         }
         
-        .energy-label {
-            font-weight: bold;
-            color: #000;
+        .problem-box {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 255, 136, 0.05) 100%);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 255, 136, 0.1);
         }
         
-        .energy-value {
-            font-weight: bold;
-            color: #495057;
+        .lamp-container {
+            position: relative;
+            width: 150px;
+            height: 180px;
+            margin: 0 auto 20px;
+        }
+        
+        /* 테슬라 코일 베이스 */
+        .tesla-base {
+            position: absolute;
+            width: 80px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5), inset 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+        
+        .tesla-coil {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(to top, #333, #555);
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid #6644ff;
+            border-radius: 5px 5px 0 0;
+            box-shadow: 0 0 15px rgba(102, 68, 255, 0.5);
+        }
+        
+        /* 플라즈마 볼 */
+        .plasma-globe {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle at 35% 35%, rgba(0, 255, 255, 0.4), rgba(138, 43, 226, 0.3), rgba(255, 0, 255, 0.2));
+            border: 3px solid rgba(0, 255, 255, 0.6);
+            border-radius: 50%;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.6),
+                0 0 60px rgba(138, 43, 226, 0.4),
+                inset 0 0 30px rgba(0, 255, 255, 0.3);
+            animation: plasmaGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes plasmaGlow {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 30px rgba(0, 255, 255, 0.6),
+                    0 0 60px rgba(138, 43, 226, 0.4),
+                    inset 0 0 30px rgba(0, 255, 255, 0.3);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 50px rgba(0, 255, 255, 0.9),
+                    0 0 90px rgba(138, 43, 226, 0.7),
+                    0 0 120px rgba(255, 0, 255, 0.5),
+                    inset 0 0 40px rgba(0, 255, 255, 0.5);
+            }
+        }
+        
+        /* 전기 아크 볼트 */
+        .electric-bolt {
+            position: absolute;
+            width: 3px;
+            height: 40px;
+            background: linear-gradient(to bottom, #00ffff, #ff00ff, transparent);
+            left: 50%;
+            top: 50%;
+            transform-origin: 50% 0%;
+            filter: blur(1px);
+            box-shadow: 0 0 10px #00ffff;
+            animation: boltFlicker 0.15s infinite, boltRotate 3s linear infinite;
+        }
+        
+        @keyframes boltFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes boltRotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .electric-bolt:nth-child(1) { animation-delay: 0s; }
+        .electric-bolt:nth-child(2) { animation-delay: 0.3s; transform: rotate(60deg); }
+        .electric-bolt:nth-child(3) { animation-delay: 0.6s; transform: rotate(120deg); }
+        .electric-bolt:nth-child(4) { animation-delay: 0.9s; transform: rotate(180deg); }
+        .electric-bolt:nth-child(5) { animation-delay: 1.2s; transform: rotate(240deg); }
+        .electric-bolt:nth-child(6) { animation-delay: 1.5s; transform: rotate(300deg); }
+        
+        /* 중앙 에너지 코어 */
+        .energy-core {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle, #ffffff, #00ffff, #ff00ff);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 
+                0 0 20px #ffffff,
+                0 0 40px #00ffff,
+                0 0 60px #ff00ff;
+            animation: coreEnergy 1s ease-in-out infinite;
+        }
+        
+        @keyframes coreEnergy {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+        
+        /* 에너지 링 */
+        .energy-ring {
+            position: absolute;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: ringPulse 2s ease-out infinite;
+        }
+        
+        @keyframes ringPulse {
+            0% { 
+                width: 20px; 
+                height: 20px; 
+                opacity: 1;
+                border-color: rgba(0, 255, 255, 0.8);
+            }
+            100% { 
+                width: 80px; 
+                height: 80px; 
+                opacity: 0;
+                border-color: rgba(255, 0, 255, 0.3);
+            }
+        }
+        
+        .energy-ring:nth-child(1) { animation-delay: 0s; }
+        .energy-ring:nth-child(2) { animation-delay: 0.7s; }
+        .energy-ring:nth-child(3) { animation-delay: 1.4s; }
+        
+        /* 전류 표시기 */
+        .current-meter {
+            position: absolute;
+            width: 60px;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+        }
+        
+        .current-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ffff, #ff00ff);
+            animation: currentFlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes currentFlow {
+            0%, 100% { width: 30%; }
+            50% { width: 100%; }
+        }
+        
+        /* 열 방출 표시 */
+        .heat-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ff3366;
+            border-radius: 50%;
+            bottom: 80px;
+            animation: heatRise 2s ease-out infinite;
+            box-shadow: 0 0 10px #ff3366;
+        }
+        
+        @keyframes heatRise {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-60px) scale(0.3); opacity: 0; }
+        }
+        
+        .heat-particle:nth-child(1) { left: 25%; animation-delay: 0s; }
+        .heat-particle:nth-child(2) { left: 45%; animation-delay: 0.4s; }
+        .heat-particle:nth-child(3) { left: 65%; animation-delay: 0.8s; }
+        .heat-particle:nth-child(4) { left: 85%; animation-delay: 1.2s; }
+        
+        .problem-text {
             font-size: 16px;
-        }
-        
-        .selection-area {
-            margin: 20px 0;
-        }
-        
-        .selection-title {
-            font-weight: bold;
+            line-height: 1.8;
+            color: #e0e0e0;
             margin-bottom: 15px;
-            color: #212529;
-            font-size: 14px;
+            margin-top: 10px;
         }
         
-        .button-group {
+        .problem-text strong {
+            color: #00ff88;
+            text-shadow: 0 0 5px #00ff88;
+        }
+        
+        .options {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            padding: 0 10px;
         }
         
-        .option-btn {
-            padding: 15px;
-            font-size: 18px;
-            font-weight: bold;
-            border: 2px solid #495057;
-            background: white;
-            color: #495057;
-            border-radius: 5px;
+        .option {
+            position: relative;
+            height: 160px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s;
         }
         
-        .option-btn:hover {
-            background: #f8f9fa;
+        /* 실험실 조명 디자인 */
+        .lab-light {
+            position: absolute;
+            width: 100%;
+            height: 100%;
         }
         
-        .option-btn:active {
-            transform: scale(0.95);
+        /* 조명 상단 금속 캡 */
+        .light-cap {
+            position: absolute;
+            width: 50px;
+            height: 15px;
+            background: linear-gradient(135deg, #4a4a4a, #2a2a2a);
+            border: 2px solid #6644ff;
+            border-radius: 8px 8px 0 0;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
         }
         
-        .option-btn.selected {
-            background: #2c3e50;
-            color: white;
-            border-color: #000;
-        }
-
-        .checkbox-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .checkbox-item {
-            padding: 15px;
-            background: white;
-            border: 2px solid #dee2e6;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 14px;
-            display: flex;
-            align-items: flex-start;
-            line-height: 1.6;
-            user-select: none;
-        }
-
-        .checkbox-item:hover {
-            background: #f8f9fa;
-            border-color: #adb5bd;
-        }
-
-        .checkbox-item.selected {
-            background: #2c3e50;
-            color: white;
-            border-color: #000;
-        }
-
-        .checkbox-icon {
-            width: 20px;
+        /* 조명 전선 */
+        .light-wire {
+            position: absolute;
+            width: 3px;
             height: 20px;
-            border: 2px solid #495057;
-            border-radius: 3px;
-            margin-right: 12px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            margin-top: 2px;
-        }
-
-        .checkbox-item.selected .checkbox-icon {
-            background: white;
-            border-color: white;
-        }
-
-        .checkbox-item.selected .checkbox-icon::after {
-            content: '✓';
-            color: #2c3e50;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .input-area {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            margin: 15px 0;
-        }
-
-        .input-field {
-            flex: 1;
-            padding: 12px;
-            font-size: 16px;
-            border: 2px solid #495057;
-            border-radius: 5px;
-            text-align: center;
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: #000;
-        }
-
-        .unit {
-            font-weight: bold;
-            color: #495057;
+            background: linear-gradient(to bottom, #333, #555);
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
         }
         
-        .answer-display {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 16px;
-            font-weight: bold;
-            color: #495057;
-            border: 2px solid #dee2e6;
-            min-height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        /* 조명 갓 (lampshade) */
+        .light-shade {
+            position: absolute;
+            top: 13px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(to bottom, 
+                rgba(50, 50, 70, 0.9) 0%,
+                rgba(40, 40, 60, 0.7) 100%
+            );
+            border: 2.5px solid #6644ff;
+            clip-path: polygon(
+                30% 0%,
+                70% 0%,
+                100% 100%,
+                0% 100%
+            );
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
         }
         
-        .control-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+        /* 전구 */
+        .light-bulb {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, 
+                rgba(100, 100, 120, 0.4),
+                rgba(60, 60, 90, 0.6)
+            );
+            border-radius: 50%;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid rgba(102, 68, 255, 0.5);
+            transition: all 0.4s ease;
+        }
+        
+        /* 빛 발광 효과 (꺼진 상태) */
+        .light-glow {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at top, 
+                rgba(102, 68, 255, 0) 0%,
+                rgba(102, 68, 255, 0) 50%,
+                transparent 100%
+            );
+            opacity: 0;
+            transition: all 0.4s ease;
+            filter: blur(10px);
+        }
+        
+        /* 호버 효과 */
+        .option:hover .light-bulb {
+            background: radial-gradient(circle at 30% 30%, 
+                rgba(0, 255, 136, 0.3),
+                rgba(0, 200, 100, 0.4)
+            );
+            border-color: rgba(0, 255, 136, 0.6);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .option:hover .light-glow {
+            opacity: 0.3;
+            background: radial-gradient(ellipse at top, 
+                rgba(0, 255, 136, 0.4) 0%,
+                rgba(0, 255, 136, 0.2) 50%,
+                transparent 100%
+            );
+        }
+        
+        .option:hover .light-shade {
+            border-color: rgba(0, 255, 136, 0.6);
+        }
+        
+        /* 선택된 상태 - 초록 불빛 ON! */
+        .option.selected .light-bulb {
+            background: radial-gradient(circle at 30% 30%, 
+                #ffffff,
+                #00ff88,
+                #00cc66
+            );
+            border-color: #00ff88;
+            box-shadow: 
+                0 0 30px #00ff88,
+                0 0 60px #00ff88,
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            animation: bulbPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes bulbPulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 30px #00ff88,
+                    0 0 60px #00ff88,
+                    inset 0 0 20px rgba(255, 255, 255, 0.8);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 40px #00ff88,
+                    0 0 80px #00ff88,
+                    0 0 100px rgba(0, 255, 136, 0.5),
+                    inset 0 0 25px rgba(255, 255, 255, 1);
+            }
+        }
+        
+        .option.selected .light-glow {
+            opacity: 1;
+            background: radial-gradient(ellipse at top, 
+                rgba(0, 255, 136, 0.8) 0%,
+                rgba(0, 255, 136, 0.5) 40%,
+                rgba(0, 255, 136, 0.2) 70%,
+                transparent 100%
+            );
+            animation: glowPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { 
+                transform: translateX(-50%) scaleY(1);
+                opacity: 1;
+            }
+            50% { 
+                transform: translateX(-50%) scaleY(1.1);
+                opacity: 0.8;
+            }
+        }
+        
+        .option.selected .light-shade {
+            border-color: #00ff88;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(0, 255, 136, 0.4),
+                inset 0 0 20px rgba(0, 255, 136, 0.2);
+            background: linear-gradient(to bottom, 
+                rgba(0, 255, 136, 0.2) 0%,
+                rgba(0, 200, 100, 0.1) 100%
+            );
+        }
+        
+        .option.selected .light-cap {
+            border-color: #00ff88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+        
+        /* 정답 */
+        .option.correct .light-bulb {
+            background: radial-gradient(circle at 30% 30%, 
+                #ffffff,
+                #00ff88,
+                #00cc66
+            );
+            animation: correctFlash 0.5s ease-in-out 3;
+        }
+        
+        @keyframes correctFlash {
+            0%, 100% { 
+                box-shadow: 
+                    0 0 40px #00ff88,
+                    0 0 80px #00ff88;
+            }
+            50% { 
+                box-shadow: 
+                    0 0 60px #00ff88,
+                    0 0 120px #00ff88,
+                    0 0 160px rgba(0, 255, 136, 0.5);
+            }
+        }
+        
+        .option.correct .light-glow {
+            opacity: 1;
+            background: radial-gradient(ellipse at top, 
+                rgba(0, 255, 136, 0.9) 0%,
+                rgba(0, 255, 136, 0.6) 40%,
+                rgba(0, 255, 136, 0.3) 70%,
+                transparent 100%
+            );
+        }
+        
+        .option.correct .light-shade {
+            border-color: #00ff88;
+            background: linear-gradient(to bottom, 
+                rgba(0, 255, 136, 0.3) 0%,
+                rgba(0, 200, 100, 0.2) 100%
+            );
+        }
+        
+        /* 오답 */
+        .option.wrong .light-bulb {
+            background: radial-gradient(circle at 30% 30%, 
+                #ffaaaa,
+                #ff3366,
+                #cc0044
+            );
+            border-color: #ff3366;
+            box-shadow: 0 0 30px #ff3366;
+        }
+        
+        .option.wrong .light-glow {
+            opacity: 0.8;
+            background: radial-gradient(ellipse at top, 
+                rgba(255, 51, 102, 0.6) 0%,
+                rgba(255, 51, 102, 0.3) 50%,
+                transparent 100%
+            );
+        }
+        
+        .option.wrong .light-shade {
+            border-color: #ff3366;
+            background: linear-gradient(to bottom, 
+                rgba(255, 51, 102, 0.2) 0%,
+                rgba(200, 40, 70, 0.1) 100%
+            );
+        }
+        
+        /* 플라스크 안 숫자 */
+        .flask-label {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #e0e0e0;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(102, 68, 255, 0.8);
+            transition: all 0.3s;
+        }
+        
+        .option:hover .flask-label {
+            color: #00ff88;
+            text-shadow: 0 0 15px #00ff88;
+            transform: translateX(-50%) scale(1.15);
+        }
+        
+        .option.selected .flask-label {
+            color: #00ff88;
+            text-shadow: 0 0 25px #00ff88, 0 0 35px #00ff88;
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .option.correct .flask-label {
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88;
+        }
+        
+        .option.wrong .flask-label {
+            color: #ff3366;
+            text-shadow: 0 0 20px #ff3366;
+        }
+        
+        /* 버블 효과 */
+        .bubble {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            bottom: 30px;
+            animation: bubbleRise 2s ease-in infinite;
+            opacity: 0;
+        }
+        
+        @keyframes bubbleRise {
+            0% { bottom: 30px; opacity: 0.8; transform: translateX(0); }
+            100% { bottom: 100px; opacity: 0; transform: translateX(10px); }
+        }
+        
+        .option.selected .bubble {
+            opacity: 1;
+        }
+        
+        /* 조명 숫자 라벨 */
+        .light-label {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 32px;
+            font-weight: bold;
+            color: #888;
+            z-index: 10;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s;
+        }
+        
+        .option:hover .light-label {
+            color: #00ff88;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .option.selected .light-label {
+            color: #00ff88;
+            text-shadow: 
+                0 0 20px #00ff88, 
+                0 0 40px #00ff88,
+                0 0 60px rgba(0, 255, 136, 0.5);
+            transform: translateX(-50%) scale(1.15);
+            animation: labelGlow 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes labelGlow {
+            0%, 100% { 
+                text-shadow: 
+                    0 0 20px #00ff88, 
+                    0 0 40px #00ff88;
+            }
+            50% { 
+                text-shadow: 
+                    0 0 30px #00ff88, 
+                    0 0 60px #00ff88,
+                    0 0 80px rgba(0, 255, 136, 0.5);
+            }
+        }
+        
+        .option.correct .light-label {
+            color: #00ff88;
+            text-shadow: 0 0 30px #00ff88;
+        }
+        
+        .option.wrong .light-label {
+            color: #ff3366;
+            text-shadow: 0 0 20px #ff3366;
+        }
+        
+        /* 버블 효과 */
+        .bubble {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            bottom: 30px;
+            animation: bubbleRise 2s ease-in infinite;
+            opacity: 0;
+        }
+        
+        @keyframes bubbleRise {
+            0% { bottom: 30px; opacity: 0.8; transform: translateX(0); }
+            100% { bottom: 100px; opacity: 0; transform: translateX(10px); }
+        }
+        
+        .option.selected .bubble {
+            opacity: 1;
+        }
+        
+        .bubble:nth-child(1) { left: 45%; animation-delay: 0s; }
+        .bubble:nth-child(2) { left: 50%; animation-delay: 0.3s; }
+        .bubble:nth-child(3) { left: 55%; animation-delay: 0.6s; }
+        
+        .buttons {
+            display: flex;
             gap: 10px;
             margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #dee2e6;
         }
         
-        .btn {
+        button {
+            flex: 1;
             padding: 15px;
             font-size: 16px;
             font-weight: bold;
             border: 2px solid;
-            border-radius: 5px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
         }
         
-        .btn-new {
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        .new-problem-btn {
+            background: linear-gradient(135deg, #ff3366 0%, #ff6699 100%);
+            color: white;
+            border-color: #ff3366;
+        }
+        
+        .new-problem-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.8);
+        }
+        
+        .check-answer-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            color: #0f0c29;
+            border-color: #00ff88;
+        }
+        
+        .check-answer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        }
+        
+        .check-answer-btn:disabled {
+            background: #444;
+            color: #888;
+            border-color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 분석 중 오버레이 */
+        .analyzing-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .analyzing-overlay.show {
+            display: flex;
+        }
+        
+        .analyzing-content {
+            text-align: center;
+            position: relative;
+        }
+        
+        .analyzing-beaker {
+            width: 150px;
+            height: 200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        /* 비커 */
+        .beaker {
+            position: absolute;
+            width: 120px;
+            height: 150px;
+            background: linear-gradient(to bottom, rgba(102, 68, 255, 0.1), rgba(102, 68, 255, 0.2));
+            border: 3px solid #6644ff;
+            border-radius: 0 0 20px 20px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+        }
+        
+        .beaker-liquid {
+            position: absolute;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to top, rgba(0, 255, 136, 0.6), rgba(102, 68, 255, 0.4));
+            bottom: 0;
+            animation: liquidBoil 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes liquidBoil {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.98); }
+        }
+        
+        /* 연기 */
+        .smoke {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(150, 150, 200, 0.6), transparent);
+            border-radius: 50%;
+            filter: blur(10px);
+            animation: smokeRise 2s ease-out infinite;
+        }
+        
+        @keyframes smokeRise {
+            0% {
+                bottom: 140px;
+                left: 50%;
+                transform: translateX(-50%) scale(0.5);
+                opacity: 0.8;
+            }
+            100% {
+                bottom: 250px;
+                left: 50%;
+                transform: translateX(-50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        .smoke:nth-child(1) { animation-delay: 0s; }
+        .smoke:nth-child(2) { animation-delay: 0.3s; }
+        .smoke:nth-child(3) { animation-delay: 0.6s; }
+        .smoke:nth-child(4) { animation-delay: 0.9s; }
+        .smoke:nth-child(5) { animation-delay: 1.2s; }
+        
+        .analyzing-text {
+            margin-top: 30px;
+            font-size: 24px;
+            color: #00ff88;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: textPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes textPulse {
+            0%, 100% { 
+                opacity: 1; 
+                text-shadow: 0 0 10px #00ff88;
+            }
+            50% { 
+                opacity: 0.7; 
+                text-shadow: 0 0 20px #00ff88, 0 0 30px #00ff88;
+            }
+        }
+        
+        /* 결과 화면 전체 페이지 */
+        .result-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: none;
+            z-index: 2000;
+            overflow-y: auto;
+            animation: fadeIn 0.5s;
+        }
+        
+        .result-page.show {
+            display: block;
+        }
+        
+        .result-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+        
+        /* 매드 사이언티스트 애니메이션 */
+        .scientist-animation {
+            width: 200px;
+            height: 250px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+        
+        /* 과학자 머리 */
+        .scientist-head {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #ffdbac;
+            border-radius: 50%;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid #333;
+        }
+        
+        /* 눈 */
+        .scientist-eye {
+            position: absolute;
+            width: 15px;
+            height: 15px;
             background: white;
-            color: #495057;
-            border-color: #495057;
+            border-radius: 50%;
+            top: 30px;
+            border: 2px solid #333;
         }
         
-        .btn-new:hover {
-            background: #495057;
+        .scientist-eye.left { left: 20px; }
+        .scientist-eye.right { right: 20px; }
+        
+        .scientist-pupil {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #000;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* 입 */
+        .scientist-mouth {
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            border: 2px solid #333;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* 머리카락 */
+        .scientist-hair {
+            position: absolute;
+            width: 20px;
+            height: 35px;
+            background: #666;
+            top: 5px;
+            border-radius: 10px;
+        }
+        
+        .scientist-hair.left { left: 10px; transform: rotate(-15deg); }
+        .scientist-hair.right { right: 10px; transform: rotate(15deg); }
+        
+        /* 몸통 */
+        .scientist-body {
+            position: absolute;
+            width: 100px;
+            height: 120px;
+            background: white;
+            top: 115px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid #333;
+            border-radius: 10px;
+        }
+        
+        /* 실험복 버튼 */
+        .lab-coat-button {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #333;
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .lab-coat-button:nth-child(1) { top: 20px; }
+        .lab-coat-button:nth-child(2) { top: 40px; }
+        .lab-coat-button:nth-child(3) { top: 60px; }
+        
+        /* 팔 */
+        .scientist-arm {
+            position: absolute;
+            width: 30px;
+            height: 80px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 15px;
+            top: 120px;
+        }
+        
+        .scientist-arm.left { left: 25px; }
+        .scientist-arm.right { right: 25px; }
+        
+        /* 성공 애니메이션 */
+        .result-page.success .scientist-head {
+            animation: headBob 0.5s ease-in-out 3;
+        }
+        
+        @keyframes headBob {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+        
+        .result-page.success .scientist-arm.left {
+            animation: armRaiseLeft 0.5s ease-in-out 3;
+        }
+        
+        .result-page.success .scientist-arm.right {
+            animation: armRaiseRight 0.5s ease-in-out 3;
+        }
+        
+        @keyframes armRaiseLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-45deg); }
+        }
+        
+        @keyframes armRaiseRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(45deg); }
+        }
+        
+        .result-page.success .scientist-mouth {
+            border-radius: 0 0 20px 20px;
+            height: 20px;
+        }
+        
+        /* 별 효과 (성공시) */
+        .success-star {
+            position: absolute;
+            color: #ffff00;
+            font-size: 30px;
+            animation: starTwinkle 1s ease-in-out infinite;
+        }
+        
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        
+        .success-star:nth-child(1) { top: 20px; left: 20px; animation-delay: 0s; }
+        .success-star:nth-child(2) { top: 30px; right: 30px; animation-delay: 0.3s; }
+        .success-star:nth-child(3) { top: 80px; left: 40px; animation-delay: 0.6s; }
+        .success-star:nth-child(4) { top: 90px; right: 20px; animation-delay: 0.9s; }
+        
+        /* 실패 애니메이션 */
+        .result-page.failure .scientist-head {
+            animation: electrocute 0.1s ease-in-out 15;
+        }
+        
+        @keyframes electrocute {
+            0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            25% { transform: translateX(-48%) translateY(-2px) rotate(-2deg); }
+            75% { transform: translateX(-52%) translateY(2px) rotate(2deg); }
+        }
+        
+        .result-page.failure .scientist-hair {
+            animation: hairStandUp 0.5s ease-out forwards;
+        }
+        
+        @keyframes hairStandUp {
+            0% { transform: rotate(0deg); height: 35px; }
+            100% { 
+                height: 50px;
+            }
+        }
+        
+        .result-page.failure .scientist-hair.left {
+            animation: hairStandUp 0.5s ease-out forwards, hairShakeLeft 0.1s ease-in-out infinite 0.5s;
+        }
+        
+        .result-page.failure .scientist-hair.right {
+            animation: hairStandUp 0.5s ease-out forwards, hairShakeRight 0.1s ease-in-out infinite 0.5s;
+        }
+        
+        @keyframes hairShakeLeft {
+            0%, 100% { transform: rotate(-15deg); }
+            50% { transform: rotate(-25deg); }
+        }
+        
+        @keyframes hairShakeRight {
+            0%, 100% { transform: rotate(15deg); }
+            50% { transform: rotate(25deg); }
+        }
+        
+        .result-page.failure .scientist-body {
+            animation: bodyShake 0.1s ease-in-out infinite;
+        }
+        
+        @keyframes bodyShake {
+            0%, 100% { transform: translateX(-50%); }
+            25% { transform: translateX(-52%); }
+            75% { transform: translateX(-48%); }
+        }
+        
+        /* 전기 스파크 (실패시) */
+        .electric-spark {
+            position: absolute;
+            color: #ffff00;
+            font-size: 40px;
+            animation: sparkFlash 0.2s ease-in-out infinite;
+            text-shadow: 0 0 20px #ffff00;
+        }
+        
+        @keyframes sparkFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .electric-spark:nth-child(1) { top: 30px; left: 30px; animation-delay: 0s; }
+        .electric-spark:nth-child(2) { top: 40px; right: 40px; animation-delay: 0.1s; }
+        .electric-spark:nth-child(3) { bottom: 100px; left: 20px; animation-delay: 0.2s; }
+        .electric-spark:nth-child(4) { bottom: 110px; right: 30px; animation-delay: 0.15s; }
+        
+        /* 결과 타이틀 */
+        .result-title-big {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+        
+        .result-page.success .result-title-big {
+            color: #00ff88;
+            text-shadow: 0 0 20px #00ff88, 0 0 40px #00ff88;
+            animation: successPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .result-page.failure .result-title-big {
+            color: #ff3366;
+            text-shadow: 0 0 20px #ff3366, 0 0 40px #ff3366;
+            animation: failureShake 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes failureShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* 해설 박스 */
+        .result-content {
+            background: rgba(20, 20, 40, 0.9);
+            border: 3px solid;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        .result-page.success .result-content {
+            border-color: #00ff88;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.3);
+        }
+        
+        .result-page.failure .result-content {
+            border-color: #ff3366;
+            box-shadow: 0 0 40px rgba(255, 51, 102, 0.3);
+        }
+        
+        .solution {
+            font-size: 16px;
+            line-height: 2;
+            color: #e0e0e0;
+        }
+        
+        .solution strong {
+            color: #00ff88;
+            font-size: 20px;
+        }
+        
+        .solution-step {
+            margin: 15px 0;
+            padding: 15px;
+            padding-left: 25px;
+            background: rgba(102, 68, 255, 0.1);
+            border-left: 4px solid #6644ff;
+            border-radius: 5px;
+            font-size: 18px;
+        }
+        
+        .key-concept {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(102, 68, 255, 0.2);
+            border: 2px dashed #6644ff;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        
+        /* 다시 하기 버튼 */
+        .retry-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 20px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6644ff, #8844ff);
             color: white;
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
         
-        .btn-new:active {
-            transform: scale(0.98);
-        }
-        
-        .btn-check {
-            background: #2c3e50;
-            color: white;
-            border-color: #000;
-        }
-        
-        .btn-check:hover {
-            background: #1a252f;
-        }
-        
-        .btn-check:active {
-            transform: scale(0.98);
+        .retry-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+            background: linear-gradient(135deg, #7755ff, #9955ff);
         }
         
         .result {
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 5px;
-            text-align: center;
-            font-size: 15px;
-            font-weight: bold;
-            border: 2px solid;
+            display: none;
         }
         
-        .correct {
-            background: #e8f5e9;
-            color: #2e7d32;
-            border-color: #4caf50;
+        .spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: spark 2s infinite;
         }
         
-        .incorrect {
-            background: #ffebee;
-            color: #c62828;
-            border-color: #f44336;
-        }
-
-        .diagram {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 5px;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-        }
-
-        .heat-engine {
-            width: 100%;
-            max-width: 250px;
-            margin: 0 auto;
-        }
-
-        .flow-box {
-            background: white;
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 3px;
-            font-size: 14px;
-            border: 1px solid #dee2e6;
-        }
-
-        .arrow {
-            font-size: 24px;
-            color: #495057;
-            margin: 5px 0;
-        }
-
-        .engine-box {
-            background: #2c3e50;
-            color: white;
-            font-weight: bold;
-        }
+        .spark:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .spark:nth-child(2) { top: 20%; right: 15%; animation-delay: 0.5s; }
+        .spark:nth-child(3) { bottom: 15%; left: 20%; animation-delay: 1s; }
+        .spark:nth-child(4) { bottom: 10%; right: 10%; animation-delay: 1.5s; }
     </style>
 </head>
 <body>
+    <div class="spark"></div>
+    <div class="spark"></div>
+    <div class="spark"></div>
+    <div class="spark"></div>
+    
+    <div class="analyzing-overlay" id="analyzingOverlay">
+        <div class="analyzing-content">
+            <div class="analyzing-beaker">
+                <div class="smoke"></div>
+                <div class="smoke"></div>
+                <div class="smoke"></div>
+                <div class="smoke"></div>
+                <div class="smoke"></div>
+                <div class="beaker">
+                    <div class="beaker-liquid"></div>
+                </div>
+            </div>
+            <div class="analyzing-text">
+                실험 분석 중<span class="analyzing-dots">...</span>
+            </div>
+        </div>
+    </div>
+    
     <div class="container">
-        <div class="header">
-            <h1>⚡ 에너지 효율 평가</h1>
-            <div class="subtitle">통합과학2 - 에너지 전환과 열효율</div>
+        <h1>⚡ 에너지 실험실 ⚡</h1>
+        <div class="subtitle">[ ENERGY EFFICIENCY LABORATORY ]</div>
+        <div class="experiment-status">🔬 실험 진행 중... 데이터 분석 준비 완료</div>
+        
+        <div class="problem-box">
+            <div class="lamp-container">
+                <!-- 플라즈마 볼 조명 -->
+                <div class="plasma-globe">
+                    <div class="electric-bolt"></div>
+                    <div class="electric-bolt"></div>
+                    <div class="electric-bolt"></div>
+                    <div class="electric-bolt"></div>
+                    <div class="electric-bolt"></div>
+                    <div class="electric-bolt"></div>
+                    <div class="energy-core"></div>
+                    <div class="energy-ring"></div>
+                    <div class="energy-ring"></div>
+                    <div class="energy-ring"></div>
+                </div>
+                <div class="tesla-coil"></div>
+                <div class="tesla-base">
+                    <div class="current-meter">
+                        <div class="current-bar"></div>
+                    </div>
+                </div>
+                <!-- 열 방출 파티클 -->
+                <div class="heat-particle"></div>
+                <div class="heat-particle"></div>
+                <div class="heat-particle"></div>
+                <div class="heat-particle"></div>
+            </div>
+            <div class="problem-text" id="problemText"></div>
+            <div class="options" id="options"></div>
         </div>
         
-        <div class="problem-selector" id="problemSelector"></div>
-
-        <div class="content">
-            <div class="problem-number" id="problemNumber"></div>
-            <div id="problemContent"></div>
-            
-            <div class="control-buttons">
-                <button class="btn btn-new" onclick="generateNewProblem()">🔄 새 문제</button>
-                <button class="btn btn-check" onclick="checkAnswer()">✓ 정답 확인</button>
+        <div class="buttons">
+            <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새 실험</button>
+            <button class="check-answer-btn" id="checkBtn" onclick="checkAnswer()" disabled>⚗️ 결과 분석</button>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="result-page" id="resultPage">
+            <div class="result-container">
+                <div class="scientist-animation" id="scientistAnimation">
+                    <div class="scientist-head">
+                        <div class="scientist-eye left">
+                            <div class="scientist-pupil"></div>
+                        </div>
+                        <div class="scientist-eye right">
+                            <div class="scientist-pupil"></div>
+                        </div>
+                        <div class="scientist-mouth"></div>
+                        <div class="scientist-hair left"></div>
+                        <div class="scientist-hair right"></div>
+                    </div>
+                    <div class="scientist-body">
+                        <div class="lab-coat-button"></div>
+                        <div class="lab-coat-button"></div>
+                        <div class="lab-coat-button"></div>
+                    </div>
+                    <div class="scientist-arm left"></div>
+                    <div class="scientist-arm right"></div>
+                </div>
+                
+                <div class="result-title-big" id="resultTitleBig"></div>
+                
+                <div class="result-content" id="resultContent"></div>
+                
+                <button class="retry-button" onclick="closeResult()">🔄 새 실험 하기</button>
             </div>
-            
-            <div id="result"></div>
         </div>
     </div>
 
     <script>
-        let currentProblem = 1;
-        let selectedOrder = [];
-        let selectedItems = [];
-        let userAnswer = '';
-        let correctAnswer = null;
-        let problemData = {};
-
-        const problems = [
-            {
-                id: 1,
-                type: 'checkbox',
-                question: '다음 중 에너지 전환이 일어나는 경우를 모두 고르시오.',
-                options: [
-                    { text: '화학 에너지 → 운동 에너지 (학생이 운동할 때)', key: 'A' },
-                    { text: '화학 에너지 → 열 에너지 (음식을 조리할 때)', key: 'B' },
-                    { text: '전기 에너지 → 소리 에너지 (스피커 작동)', key: 'C' },
-                    { text: '에너지는 전환되지 않는다', key: 'D' }
-                ],
-                correctKeys: ['A', 'B', 'C']
-            },
-            {
-                id: 2,
-                type: 'checkbox',
-                question: '열효율에 대한 설명으로 옳은 것을 모두 고르시오.',
-                options: [
-                    { text: '열효율 = (한 일 / 공급된 열) × 100%', key: 'A' },
-                    { text: '열기관은 열에너지를 일로 바꾸는 장치이다', key: 'B' },
-                    { text: '나무를 태워 재가 되면 에너지가 사라진다', key: 'C' },
-                    { text: '열효율은 항상 100%이다', key: 'D' }
-                ],
-                correctKeys: ['A', 'B']
-            },
-            {
-                id: 3,
-                type: 'calculate',
-                question: '열기관에 공급된 열에너지가 Q₁이고, 외부에 한 일이 W일 때, 발생한 열 Q₂는 얼마인가?',
-                unit: 'kJ',
-                calculate: (data) => data.Q1 - data.W
-            },
-            {
-                id: 4,
-                type: 'calculate',
-                question: '열기관의 열효율을 구하시오. (소수점 첫째자리까지)',
-                unit: '%',
-                calculate: (data) => Math.round((data.W / data.Q1) * 1000) / 10
-            },
-            {
-                id: 5,
-                type: 'checkbox',
-                question: '자동차 엔진에서 공급된 연료 에너지 100J 중 운동 에너지로 전환된 것이 24J일 때, 다음 중 옳은 설명을 모두 고르시오.',
-                options: [
-                    { text: '자동차의 열효율은 24%이다', key: 'A' },
-                    { text: '손실된 에너지가 운동 에너지보다 많다', key: 'B' },
-                    { text: '공급된 에너지와 전환된 에너지의 합은 같다', key: 'C' },
-                    { text: '에너지 보존 법칙이 성립한다', key: 'D' }
-                ],
-                correctKeys: ['A', 'B', 'D']
-            },
-            {
-                id: 6,
-                type: 'order',
-                question: '다음 열기관의 열효율이 높은 순서대로 배열하시오.',
-                items: ['A', 'B', 'C']
-            },
-            {
-                id: 7,
-                type: 'checkbox',
-                question: '에너지 전환과 보존에 대한 설명으로 옳은 것을 모두 고르시오.',
-                options: [
-                    { text: '에너지는 다른 형태로 전환될 수 있다', key: 'A' },
-                    { text: '에너지 전환 시 총량은 보존된다', key: 'B' },
-                    { text: '열에너지는 100% 일로 전환 가능하다', key: 'C' },
-                    { text: '열효율이 높을수록 에너지 손실이 적다', key: 'D' }
-                ],
-                correctKeys: ['A', 'B', 'D']
-            },
-            {
-                id: 8,
-                type: 'calculate',
-                question: '화력발전소에서 연료가 연소하여 발생한 열에너지가 Q₁이고, 발전기에서 손실된 열이 Q₂일 때, 전기 에너지로 전환된 일 W는?',
-                unit: 'kJ',
-                calculate: (data) => data.Q1 - data.Q2
-            },
-            {
-                id: 9,
-                type: 'order',
-                question: '다음 에너지 전환 효율이 높은 순서대로 배열하시오. (효율 = 출력/입력 × 100%)',
-                items: ['A', 'B', 'C']
-            },
-            {
-                id: 10,
-                type: 'checkbox',
-                question: '열기관의 효율을 높이기 위한 방법으로 옳은 것을 모두 고르시오.',
-                options: [
-                    { text: '열 손실을 최소화한다', key: 'A' },
-                    { text: '마찰을 줄여 손실 에너지를 감소시킨다', key: 'B' },
-                    { text: '공급 에너지를 줄인다', key: 'C' },
-                    { text: '단열을 강화하여 열 손실을 방지한다', key: 'D' }
-                ],
-                correctKeys: ['A', 'B', 'D']
-            }
-        ];
-
-        function init() {
-            const selector = document.getElementById('problemSelector');
-            for (let i = 1; i <= 10; i++) {
-                const btn = document.createElement('button');
-                btn.className = 'problem-btn';
-                btn.textContent = i;
-                btn.onclick = () => selectProblem(i);
-                if (i === 1) btn.classList.add('active');
-                selector.appendChild(btn);
-            }
-            selectProblem(1);
-        }
-
-        function selectProblem(num) {
-            currentProblem = num;
-            document.querySelectorAll('.problem-btn').forEach((btn, idx) => {
-                btn.classList.toggle('active', idx + 1 === num);
-            });
-            generateNewProblem();
-        }
-
-        function generateRandomEnergy() {
-            return (Math.floor(Math.random() * 10) + 1) * 10;
-        }
+        let currentProblem = {};
+        let selectedAnswer = null;
+        let answered = false;
 
         function generateNewProblem() {
-            selectedOrder = [];
-            selectedItems = [];
-            userAnswer = '';
-            document.getElementById('result').innerHTML = '';
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('checkBtn').disabled = true;
             
-            const problem = problems[currentProblem - 1];
-            document.getElementById('problemNumber').textContent = `문제 ${currentProblem}.`;
+            // 효율이 딱 떨어지는 조합 생성
+            const efficiencyOptions = [10, 15, 20, 25, 30, 40, 50, 60, 75, 80];
+            const efficiency = efficiencyOptions[Math.floor(Math.random() * efficiencyOptions.length)];
             
-            const content = document.getElementById('problemContent');
+            // 공급 에너지의 가능한 값들 (100 이하)
+            const totalOptions = [20, 25, 30, 40, 50, 60, 80, 100];
+            const totalInitial = totalOptions[Math.floor(Math.random() * totalOptions.length)];
             
-            let html = `<div class="problem-text">${problem.question}</div>`;
-
-            if (problem.type === 'checkbox') {
-                html += '<div class="selection-area">';
-                html += '<div class="checkbox-group" id="checkboxGroup">';
-                problem.options.forEach((opt, idx) => {
-                    html += `<div class="checkbox-item" data-key="${opt.key}" onclick="toggleCheckbox('${opt.key}')">
-                        <div class="checkbox-icon"></div>
-                        <span>${opt.text}</span>
-                    </div>`;
-                });
-                html += '</div></div>';
-            } else if (problem.type === 'order') {
-                const energies = [];
-                for (let i = 0; i < 3; i++) {
-                    let supplied = generateRandomEnergy();
-                    let work = generateRandomEnergy();
-                    while (work >= supplied) {
-                        work = generateRandomEnergy();
-                    }
-                    energies.push({
-                        supplied: supplied,
-                        work: work,
-                        efficiency: (work / supplied)
-                    });
-                }
-
-                problemData = { energies };
-
-                html += '<div class="energy-display">';
-                html += `<div class="energy-row"><span class="energy-label">A 열기관</span><span>공급: <span class="energy-value">${energies[0].supplied}</span> kJ / 일: <span class="energy-value">${energies[0].work}</span> kJ</span></div>`;
-                html += `<div class="energy-row"><span class="energy-label">B 열기관</span><span>공급: <span class="energy-value">${energies[1].supplied}</span> kJ / 일: <span class="energy-value">${energies[1].work}</span> kJ</span></div>`;
-                html += `<div class="energy-row"><span class="energy-label">C 열기관</span><span>공급: <span class="energy-value">${energies[2].supplied}</span> kJ / 일: <span class="energy-value">${energies[2].work}</span> kJ</span></div>`;
-                html += '</div>';
-
-                html += '<div class="selection-area">';
-                html += '<div class="selection-title">▼ 클릭하여 순서대로 선택하세요</div>';
-                html += '<div class="button-group">';
-                html += '<button class="option-btn" onclick="selectOption(\'A\', event)">A</button>';
-                html += '<button class="option-btn" onclick="selectOption(\'B\', event)">B</button>';
-                html += '<button class="option-btn" onclick="selectOption(\'C\', event)">C</button>';
-                html += '</div>';
-                html += '<div class="answer-display" id="answerDisplay">선택한 순서가 여기에 표시됩니다</div>';
-                html += '</div>';
-
-                const machines = [
-                    { name: 'A', efficiency: energies[0].efficiency },
-                    { name: 'B', efficiency: energies[1].efficiency },
-                    { name: 'C', efficiency: energies[2].efficiency }
-                ];
-                machines.sort((a, b) => b.efficiency - a.efficiency);
-                correctAnswer = machines.map(m => m.name);
-            } else if (problem.type === 'calculate') {
-                let Q1 = generateRandomEnergy();
-                let W = generateRandomEnergy();
-                while (W >= Q1) {
-                    W = generateRandomEnergy();
-                }
-                let Q2 = Q1 - W;
-
-                problemData = { Q1, W, Q2 };
-                correctAnswer = problem.calculate(problemData);
-
-                html += '<div class="diagram">';
-                html += '<div class="heat-engine">';
-                html += `<div class="flow-box">고온 열원<br>Q₁ = <strong>${Q1} kJ</strong></div>`;
-                html += '<div class="arrow">↓</div>';
-                html += '<div class="flow-box engine-box">열기관</div>';
-                html += '<div class="arrow">↓</div>';
-                if (currentProblem === 3 || currentProblem === 8) {
-                    html += `<div class="flow-box">한 일<br>W = <strong>${W} kJ</strong></div>`;
+            // 빛에너지 = (공급 에너지 × 효율) / 100
+            const turnedOff = (totalInitial * efficiency) / 100;
+            
+            // 열에너지 = 공급 에너지 - 빛에너지
+            const turnedOn = totalInitial - turnedOff;
+            
+            currentProblem = {
+                totalInitial,
+                turnedOff,
+                turnedOn,
+                efficiency
+            };
+            
+            const options = generateOptions(currentProblem.efficiency);
+            
+            document.getElementById('problemText').innerHTML = `
+                <strong>[실험 11]</strong> 어떤 조명에 매초 <strong>${totalInitial}J</strong>의 전기 에너지를 공급하였더니, <strong>${turnedOff}J</strong>의 빛에너지가 발생하고 <strong>${turnedOn}J</strong>의 열에너지가 발생하였다. 이 조명 기구의 에너지 효율은?
+            `;
+            
+            const optionsHTML = options.map((opt, index) => 
+                `<div class="option" onclick="selectOption(${index}, ${opt})">
+                    <div class="lab-light">
+                        <div class="light-wire"></div>
+                        <div class="light-cap"></div>
+                        <div class="light-shade"></div>
+                        <div class="light-bulb"></div>
+                        <div class="light-glow"></div>
+                    </div>
+                    <div class="light-label">${opt}%</div>
+                </div>`
+            ).join('');
+            
+            document.getElementById('options').innerHTML = optionsHTML;
+        }
+        
+        function generateOptions(correct) {
+            const options = [correct];
+            const used = new Set([correct]);
+            
+            while (options.length < 5) {
+                let option;
+                const random = Math.random();
+                
+                if (random < 0.3) {
+                    option = correct + (Math.floor(Math.random() * 3) + 1) * (Math.random() < 0.5 ? 5 : 10);
+                } else if (random < 0.6) {
+                    option = correct - (Math.floor(Math.random() * 3) + 1) * (Math.random() < 0.5 ? 5 : 10);
                 } else {
-                    html += `<div class="flow-box">저온 열원<br>Q₂ = <strong>${Q2} kJ</strong></div>`;
-                    html += `<div style="font-size: 12px; margin-top: 10px; color: #495057;">한 일: W = <strong>${W} kJ</strong></div>`;
+                    option = Math.floor(Math.random() * 16) * 5 + 10;
                 }
-                html += '</div></div>';
-
-                html += '<div class="selection-area">';
-                html += '<div class="input-area">';
-                html += `<input type="number" class="input-field" id="userInput" placeholder="답을 입력하세요" step="0.1">`;
-                html += `<span class="unit">${problem.unit}</span>`;
-                html += '</div></div>';
-            }
-
-            content.innerHTML = html;
-        }
-
-        function toggleCheckbox(key) {
-            const item = document.querySelector(`.checkbox-item[data-key="${key}"]`);
-            
-            if (selectedItems.includes(key)) {
-                selectedItems = selectedItems.filter(k => k !== key);
-                item.classList.remove('selected');
-            } else {
-                selectedItems.push(key);
-                item.classList.add('selected');
-            }
-        }
-
-        function selectOption(option, event) {
-            const btn = event.target;
-            
-            if (btn.classList.contains('selected')) {
-                btn.classList.remove('selected');
-                selectedOrder = selectedOrder.filter(o => o !== option);
-            } else {
-                if (selectedOrder.length < 3) {
-                    selectedOrder.push(option);
-                    btn.classList.add('selected');
+                
+                option = Math.max(5, Math.min(95, option));
+                
+                if (!used.has(option)) {
+                    options.push(option);
+                    used.add(option);
                 }
             }
             
-            updateAnswerDisplay();
+            return options.sort((a, b) => a - b);
         }
-
-        function updateAnswerDisplay() {
-            const display = document.getElementById('answerDisplay');
-            if (selectedOrder.length === 0) {
-                display.textContent = '선택한 순서가 여기에 표시됩니다';
-            } else {
-                display.textContent = selectedOrder.join(' > ');
-            }
+        
+        function selectOption(index, value) {
+            if (answered) return;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            selectedAnswer = value;
+            document.getElementById('checkBtn').disabled = false;
         }
-
+        
         function checkAnswer() {
-            const problem = problems[currentProblem - 1];
-            const resultDiv = document.getElementById('result');
-            let isCorrect = false;
-
-            if (problem.type === 'checkbox') {
-                if (selectedItems.length === 0) {
-                    resultDiv.innerHTML = '<div class="result incorrect">선택지를 선택해주세요!</div>';
-                    return;
-                }
-                const correct = problem.correctKeys.sort().join(',');
-                const selected = selectedItems.sort().join(',');
-                isCorrect = correct === selected;
+            if (answered || selectedAnswer === null) return;
+            
+            // 분석 중 화면 표시
+            const overlay = document.getElementById('analyzingOverlay');
+            overlay.classList.add('show');
+            
+            // 2초 후 결과 표시
+            setTimeout(() => {
+                overlay.classList.remove('show');
                 
-                if (isCorrect) {
-                    resultDiv.innerHTML = '<div class="result correct">✓ 정답입니다!</div>';
-                } else {
-                    const correctText = problem.options
-                        .filter(opt => problem.correctKeys.includes(opt.key))
-                        .map(opt => opt.text)
-                        .join('<br>• ');
-                    resultDiv.innerHTML = `<div class="result incorrect">✗ 틀렸습니다.<br><br>정답:<br>• ${correctText}</div>`;
-                }
-            } else if (problem.type === 'order') {
-                if (selectedOrder.length !== 3) {
-                    resultDiv.innerHTML = '<div class="result incorrect">3개를 모두 선택해주세요!</div>';
-                    return;
-                }
-                isCorrect = selectedOrder.every((val, idx) => val === correctAnswer[idx]);
+                answered = true;
+                document.getElementById('checkBtn').disabled = true;
                 
-                if (isCorrect) {
-                    resultDiv.innerHTML = '<div class="result correct">✓ 정답입니다!</div>';
-                } else {
-                    resultDiv.innerHTML = `<div class="result incorrect">✗ 틀렸습니다.<br>정답: ${correctAnswer.join(' > ')}</div>`;
-                }
-            } else if (problem.type === 'calculate') {
-                const input = document.getElementById('userInput');
-                if (!input.value) {
-                    resultDiv.innerHTML = '<div class="result incorrect">답을 입력해주세요!</div>';
-                    return;
-                }
-                const userValue = parseFloat(input.value);
-                isCorrect = Math.abs(userValue - correctAnswer) < 0.1;
+                const isCorrect = selectedAnswer === currentProblem.efficiency;
                 
-                if (isCorrect) {
-                    resultDiv.innerHTML = '<div class="result correct">✓ 정답입니다!</div>';
-                } else {
-                    resultDiv.innerHTML = `<div class="result incorrect">✗ 틀렸습니다.<br>정답: ${correctAnswer} ${problem.unit}</div>`;
-                }
-            }
+                document.querySelectorAll('.option').forEach((opt) => {
+                    const optValue = parseInt(opt.querySelector('.light-label').textContent);
+                    if (optValue === currentProblem.efficiency) {
+                        opt.classList.add('correct');
+                    } else if (optValue === selectedAnswer) {
+                        opt.classList.add('wrong');
+                    }
+                    opt.style.cursor = 'default';
+                    opt.onclick = null;
+                });
+                
+                // 결과 페이지 표시
+                showResultPage(isCorrect);
+            }, 2000);
         }
-
-        init();
+        
+        function showResultPage(isCorrect) {
+            const resultPage = document.getElementById('resultPage');
+            const scientistAnimation = document.getElementById('scientistAnimation');
+            const resultTitleBig = document.getElementById('resultTitleBig');
+            const resultContent = document.getElementById('resultContent');
+            
+            // 애니메이션 클래스 설정
+            resultPage.className = 'result-page show ' + (isCorrect ? 'success' : 'failure');
+            
+            // 애니메이션 효과 추가
+            if (isCorrect) {
+                // 성공시 별 효과
+                scientistAnimation.innerHTML += `
+                    <div class="success-star">⭐</div>
+                    <div class="success-star">✨</div>
+                    <div class="success-star">⭐</div>
+                    <div class="success-star">✨</div>
+                `;
+                resultTitleBig.textContent = '✓ 실험 성공!';
+            } else {
+                // 실패시 전기 스파크
+                scientistAnimation.innerHTML += `
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                `;
+                resultTitleBig.textContent = '✗ 실험 실패!';
+            }
+            
+            // 기본 과학자 HTML 복원
+            setTimeout(() => {
+                scientistAnimation.innerHTML = `
+                    <div class="scientist-head">
+                        <div class="scientist-eye left">
+                            <div class="scientist-pupil"></div>
+                        </div>
+                        <div class="scientist-eye right">
+                            <div class="scientist-pupil"></div>
+                        </div>
+                        <div class="scientist-mouth"></div>
+                        <div class="scientist-hair left"></div>
+                        <div class="scientist-hair right"></div>
+                    </div>
+                    <div class="scientist-body">
+                        <div class="lab-coat-button"></div>
+                        <div class="lab-coat-button"></div>
+                        <div class="lab-coat-button"></div>
+                    </div>
+                    <div class="scientist-arm left"></div>
+                    <div class="scientist-arm right"></div>
+                ` + (isCorrect ? `
+                    <div class="success-star">⭐</div>
+                    <div class="success-star">✨</div>
+                    <div class="success-star">⭐</div>
+                    <div class="success-star">✨</div>
+                ` : `
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                    <div class="electric-spark">⚡</div>
+                `);
+            }, 100);
+            
+            // 결과 내용
+            resultContent.innerHTML = `
+                <div class="solution">
+                    <strong>📊 실험 데이터 분석:</strong>
+                    <div class="solution-step">1단계: 유용하게 사용된 에너지 = 빛에너지 = <strong>${currentProblem.turnedOff}J</strong></div>
+                    <div class="solution-step">2단계: 공급된 총 에너지 = <strong>${currentProblem.totalInitial}J</strong></div>
+                    <div class="solution-step">3단계: 에너지 효율 = (유용한 에너지 / 공급된 에너지) × 100</div>
+                    <div class="solution-step">4단계: 에너지 효율 = (${currentProblem.turnedOff} / ${currentProblem.totalInitial}) × 100 = <strong>${currentProblem.efficiency}%</strong></div>
+                    <div class="key-concept">
+                        🔬 <strong>실험 노트:</strong> 에너지 효율은 공급된 에너지 중 유용하게 사용된 에너지의 비율입니다. 이 실험에서는 빛에너지만 유용하게 사용되었고, 열에너지는 손실된 에너지입니다.
+                    </div>
+                </div>
+            `;
+        }
+        
+        function closeResult() {
+            document.getElementById('resultPage').classList.remove('show');
+            generateNewProblem();
+        }
+        
+        generateNewProblem();
     </script>
 </body>
 </html>

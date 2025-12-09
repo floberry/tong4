@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>열기관 효율 연습</title>
+    <title>열기관 효율 카레 시뮬레이션</title>
     <style>
         * {
             margin: 0;
@@ -13,314 +13,653 @@
         
         body {
             font-family: 'Malgun Gothic', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
             min-height: 100vh;
             padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
         }
         
         .container {
+            max-width: 500px;
+            margin: 0 auto;
             background: white;
             border-radius: 20px;
-            padding: 30px;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
         
         h1 {
-            color: #667eea;
             text-align: center;
-            margin-bottom: 10px;
+            color: #e17055;
             font-size: 24px;
+            margin-bottom: 10px;
         }
         
         .subtitle {
             text-align: center;
-            color: #666;
-            margin-bottom: 30px;
+            color: #636e72;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .cooking-scene {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(to bottom, #74b9ff 0%, #a29bfe 100%);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 5px solid #636e72;
+        }
+        
+        .chef {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 60px;
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+        
+        .chef.stirring {
+            animation: stir 1s ease;
+        }
+        
+        .chef.celebrating {
+            animation: celebrate 1s ease;
+        }
+        
+        @keyframes stir {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-45%) rotate(-15deg); }
+            75% { transform: translateX(-55%) rotate(15deg); }
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+            50% { transform: translateX(-50%) translateY(-20px) scale(1.2); }
+        }
+        
+        .pot-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 150px;
+        }
+        
+        .pot {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #2d3436;
+            border-radius: 0 0 50% 50%;
+            border: 5px solid #636e72;
+            overflow: hidden;
+        }
+        
+        .pot-top {
+            position: absolute;
+            top: -5px;
+            left: -10px;
+            right: -10px;
+            height: 20px;
+            background: #636e72;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .curry {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to top, #d63031, #e17055, #fdcb6e);
+            border-radius: 0 0 40% 40%;
+            transition: all 0.5s ease;
+        }
+        
+        .curry.stirring {
+            animation: bubbling 0.5s ease infinite;
+        }
+        
+        @keyframes bubbling {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .ingredients {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            height: 100px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 10px;
+            gap: 5px;
+        }
+        
+        .ingredient {
+            font-size: 35px;
+            animation: dropIn 0.6s ease;
+        }
+        
+        @keyframes dropIn {
+            from {
+                transform: translateY(-250px) rotate(0deg);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) rotate(360deg);
+                opacity: 1;
+            }
+        }
+        
+        .completed-dish {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 80px;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .completed-dish.show {
+            opacity: 1;
+            animation: dishAppear 1s ease;
+        }
+        
+        @keyframes dishAppear {
+            0% { transform: translateX(-50%) scale(0) rotate(0deg); }
+            50% { transform: translateX(-50%) scale(1.2) rotate(180deg); }
+            100% { transform: translateX(-50%) scale(1) rotate(360deg); }
+        }
+        
+        .progress {
+            text-align: center;
+            color: #2d3436;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .problem-area {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
             font-size: 14px;
         }
         
-        .problem-box {
-            background: #f8f9ff;
-            border-left: 4px solid #667eea;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-radius: 8px;
-            line-height: 1.8;
+        th, td {
+            border: 2px solid #2d3436;
+            padding: 10px;
+            text-align: center;
         }
         
-        .problem-box strong {
-            color: #667eea;
-            font-size: 18px;
+        th {
+            background: #fdcb6e;
+            color: #2d3436;
+            font-weight: bold;
         }
         
-        .values {
-            margin: 15px 0;
+        .input-group {
+            margin: 10px 0;
             padding: 15px;
             background: white;
-            border-radius: 8px;
+            border-radius: 10px;
+            border: 2px solid #dfe6e9;
+            transition: all 0.3s ease;
         }
         
-        .value-item {
-            margin: 8px 0;
+        .input-group.correct {
+            border-color: #00b894;
+            background: #d5f4e6;
+        }
+        
+        .input-group.active {
+            border-color: #e17055;
+            box-shadow: 0 0 10px rgba(225, 112, 85, 0.3);
+        }
+        
+        .input-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .input-header label {
+            font-weight: bold;
+            color: #2d3436;
             font-size: 16px;
         }
         
-        .answer-section {
-            margin: 25px 0;
+        .status-icon {
+            font-size: 20px;
         }
         
-        label {
-            display: block;
-            margin-bottom: 10px;
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-row input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .input-row input:focus {
+            outline: none;
+            border-color: #e17055;
+        }
+        
+        .input-row input:disabled {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+        
+        .input-row button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
             font-weight: bold;
-            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #e17055;
+            color: white;
         }
         
-        input[type="number"] {
+        .input-row button:hover:not(:disabled) {
+            background: #d35400;
+            transform: translateY(-2px);
+        }
+        
+        .input-row button:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-new {
             width: 100%;
             padding: 15px;
-            font-size: 18px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            transition: all 0.3s;
-        }
-        
-        input[type="number"]:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        
-        button {
-            flex: 1;
-            padding: 15px;
-            font-size: 16px;
-            font-weight: bold;
             border: none;
             border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .new-problem-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .new-problem-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .check-btn {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-        }
-        
-        .check-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
-        }
-        
-        .result {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
             font-size: 16px;
             font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fdcb6e;
+            color: #2d3436;
+            margin-top: 15px;
+        }
+        
+        .btn-new:hover {
+            background: #feca57;
+            transform: translateY(-2px);
+        }
+        
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .feedback.correct {
+            background: #d5f4e6;
+            border: 2px solid #00b894;
+            color: #00695c;
+        }
+        
+        .feedback.wrong {
+            background: #ffe0e0;
+            border: 2px solid #d63031;
+            color: #c0392b;
+        }
+        
+        .completion {
+            text-align: center;
+            padding: 20px;
             display: none;
         }
         
-        .result.correct {
-            background: #d4edda;
-            color: #155724;
-            border: 2px solid #c3e6cb;
+        .completion.show {
+            display: block;
         }
         
-        .result.incorrect {
-            background: #f8d7da;
-            color: #721c24;
-            border: 2px solid #f5c6cb;
+        .completion h2 {
+            color: #e17055;
+            font-size: 28px;
+            margin-bottom: 15px;
         }
         
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin-top: 20px;
-            padding: 15px;
-            background: #f8f9ff;
-            border-radius: 10px;
-        }
-        
-        .stat-item {
-            text-align: center;
-        }
-        
-        .stat-label {
-            font-size: 12px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        
-        .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #667eea;
+        .completion-message {
+            font-size: 18px;
+            color: #2d3436;
+            margin: 20px 0;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>⚡ 열기관 효율 계산</h1>
-        <div class="subtitle">유화평 학생의 통합과학2 연습</div>
+        <h1>🍛 카레 열기관 시뮬레이션</h1>
+        <div class="subtitle">문제를 하나씩 풀어서 맛있는 카레를 완성하세요!</div>
         
-        <div class="problem-box">
-            <strong>문제 15번</strong>
-            <p style="margin-top: 10px;">
-                그림은 화석 연료가 연소할 때 발생하는 열에너지를 이용하여 동력을 얻는 장치인 열기관을 나타낸 것이다.
-            </p>
-            <div class="values">
-                <div class="value-item">• 고열원으로부터 공급받은 열에너지: <strong><span id="inputEnergy">600</span> kJ</strong></div>
-                <div class="value-item">• 저열원으로 방출한 열에너지: <strong><span id="outputEnergy">480</span> kJ</strong></div>
+        <div class="cooking-scene">
+            <div class="chef" id="chef">👨‍🍳</div>
+            <div class="pot-container">
+                <div class="pot">
+                    <div class="pot-top"></div>
+                    <div class="curry" id="curry"></div>
+                    <div class="ingredients" id="ingredients"></div>
+                </div>
             </div>
-            <p>이 열기관의 열효율이 몇 %인지 계산 과정과 함께 구하시오.</p>
+            <div class="completed-dish" id="completedDish">🍛</div>
         </div>
         
-        <div class="answer-section">
-            <label>📝 정답 입력 (단위: %)</label>
-            <input type="number" id="userAnswer" placeholder="열효율을 입력하세요" min="0" max="100" step="1">
+        <div class="progress" id="progress">진행도: 0 / 3 재료</div>
+        
+        <div class="completion" id="completion">
+            <h2>🎉 카레 완성! 🎉</h2>
+            <div class="completion-message">
+                👨‍🍳 "훌륭합니다! 열기관 효율 계산을 완벽하게 마스터하셨네요!"
+            </div>
+            <button class="btn-new" onclick="newProblem()">새로운 카레 만들기</button>
         </div>
         
-        <div class="button-group">
-            <button class="new-problem-btn" onclick="generateNewProblem()">🔄 새문제</button>
-            <button class="check-btn" onclick="checkAnswer()">✓ 정답확인</button>
-        </div>
-        
-        <div id="result" class="result"></div>
-        
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-label">맞춘 문제</div>
-                <div class="stat-value" id="correct">0</div>
+        <div class="problem-area" id="problemArea">
+            <p style="font-weight: bold; margin-bottom: 10px;">다음 열기관 A, B, C에 공급된 열에너지와 각 열기관이 하는 일을 표로 나타낸 것입니다. 열기관의 효율을 구하세요.</p>
+            
+            <table id="problemTable">
+                <tr>
+                    <th>열기관</th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                </tr>
+                <tr>
+                    <td>공급된 열에너지</td>
+                    <td id="cellA1">40E</td>
+                    <td id="cellB1">50E</td>
+                    <td id="cellC1">x</td>
+                </tr>
+                <tr>
+                    <td>하는 일</td>
+                    <td id="cellA2">4E</td>
+                    <td id="cellB2">y</td>
+                    <td id="cellC2">15E</td>
+                </tr>
+                <tr>
+                    <td>효율</td>
+                    <td id="cellA3">ε</td>
+                    <td id="cellB3">2ε</td>
+                    <td id="cellC3">3ε</td>
+                </tr>
+            </table>
+            
+            <div class="input-group active" id="group1">
+                <div class="input-header">
+                    <label>ε = ? (%)</label>
+                    <span class="status-icon" id="status1"></span>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="input1" placeholder="값 입력" step="1">
+                    <button onclick="checkAnswer(1)">확인</button>
+                </div>
+                <div class="feedback" id="feedback1" style="display: none;"></div>
             </div>
-            <div class="stat-item">
-                <div class="stat-label">전체 문제</div>
-                <div class="stat-value" id="total">0</div>
+            
+            <div class="input-group" id="group2">
+                <div class="input-header">
+                    <label>x = ? (E)</label>
+                    <span class="status-icon" id="status2"></span>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="input2" placeholder="값 입력" step="1" disabled>
+                    <button onclick="checkAnswer(2)" disabled>확인</button>
+                </div>
+                <div class="feedback" id="feedback2" style="display: none;"></div>
             </div>
-            <div class="stat-item">
-                <div class="stat-label">정답률</div>
-                <div class="stat-value" id="accuracy">0%</div>
+            
+            <div class="input-group" id="group3">
+                <div class="input-header">
+                    <label>y = ? (E)</label>
+                    <span class="status-icon" id="status3"></span>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="input3" placeholder="값 입력" step="1" disabled>
+                    <button onclick="checkAnswer(3)" disabled>
+                    </button>
+                </div>
+                <div class="feedback" id="feedback3" style="display: none;"></div>
             </div>
+            
+            <button class="btn-new" onclick="newProblem()">새 문제</button>
         </div>
     </div>
     
     <script>
-        let currentInput = 600;
-        let currentOutput = 480;
+        let currentProblem = {};
         let correctCount = 0;
-        let totalCount = 0;
+        const ingredientList = ['🥔', '🥕', '🧅', '🍖', '🌶️', '🧄'];
+        let solvedSteps = [false, false, false];
         
-        function generateNewProblem() {
-            // 효율이 자연수가 되도록 설정 (10%, 20%, 25%, 30%, 40%, 50%)
-            const efficiencies = [10, 20, 25, 30, 40, 50];
-            const efficiency = efficiencies[Math.floor(Math.random() * efficiencies.length)];
+        function generateProblem() {
+            // 정수로 떨어지는 값 생성
+            const efficiency1 = [5, 10, 20, 25][Math.floor(Math.random() * 4)];
+            const efficiency2 = efficiency1 * 2;
+            const efficiency3 = efficiency1 * 3;
             
-            // 고열원 에너지를 효율에 맞게 설정 (일이 자연수가 되도록)
-            // 100의 배수로 설정하여 모든 효율에서 자연수 결과 보장
-            currentInput = Math.floor(Math.random() * 9 + 2) * 100; // 200~1000 (100 단위)
+            const heatA = [20, 40, 60, 80, 100][Math.floor(Math.random() * 5)];
+            const workA = heatA * efficiency1 / 100;
             
-            // 실제로 한 일 계산 (항상 자연수)
-            const work = currentInput * efficiency / 100;
+            const heatB = [30, 40, 50, 60, 80, 100][Math.floor(Math.random() * 6)];
+            const workB = heatB * efficiency2 / 100;
             
-            // 저열원 방출 에너지 계산 (항상 자연수)
-            currentOutput = currentInput - work;
+            const workC = [15, 20, 30, 45, 60][Math.floor(Math.random() * 5)];
+            const heatC = workC * 100 / efficiency3;
             
-            document.getElementById('inputEnergy').textContent = currentInput;
-            document.getElementById('outputEnergy').textContent = currentOutput;
-            document.getElementById('userAnswer').value = '';
-            document.getElementById('result').style.display = 'none';
+            currentProblem = {
+                heatA: heatA,
+                workA: workA,
+                heatB: heatB,
+                workB: workB,
+                heatC: heatC,
+                workC: workC,
+                efficiency1: efficiency1,
+                efficiency2: efficiency2,
+                efficiency3: efficiency3
+            };
+            
+            document.getElementById('cellA1').textContent = heatA + 'E';
+            document.getElementById('cellB1').textContent = heatB + 'E';
+            document.getElementById('cellC1').textContent = 'x';
+            
+            document.getElementById('cellA2').textContent = workA + 'E';
+            document.getElementById('cellB2').textContent = 'y';
+            document.getElementById('cellC2').textContent = workC + 'E';
+            
+            document.getElementById('cellA3').textContent = 'ε';
+            document.getElementById('cellB3').textContent = '2ε';
+            document.getElementById('cellC3').textContent = '3ε';
         }
         
-        function checkAnswer() {
-            const userAnswer = parseFloat(document.getElementById('userAnswer').value);
+        function stirPot() {
+            const chef = document.getElementById('chef');
+            const curry = document.getElementById('curry');
             
-            if (isNaN(userAnswer)) {
-                alert('답을 입력해주세요!');
+            chef.classList.add('stirring');
+            curry.classList.add('stirring');
+            
+            setTimeout(() => {
+                chef.classList.remove('stirring');
+                curry.classList.remove('stirring');
+            }, 1000);
+        }
+        
+        function checkAnswer(step) {
+            const input = parseFloat(document.getElementById('input' + step).value);
+            const feedback = document.getElementById('feedback' + step);
+            const status = document.getElementById('status' + step);
+            const group = document.getElementById('group' + step);
+            
+            if (isNaN(input)) {
+                feedback.className = 'feedback wrong';
+                feedback.style.display = 'block';
+                feedback.innerHTML = '<strong>❌ 값을 입력해주세요!</strong>';
                 return;
             }
             
-            // 열기관이 한 일 계산
-            const work = currentInput - currentOutput;
+            let correct = false;
+            let correctValue = 0;
+            let solution = '';
             
-            // 정답 계산
-            const correctAnswer = (work / currentInput) * 100;
+            if (step === 1) {
+                correctValue = currentProblem.efficiency1;
+                correct = Math.abs(input - correctValue) < 0.5;
+                solution = `
+                    <strong>📝 풀이:</strong><br>
+                    열기관 A의 효율: ε = (하는 일 / 공급된 열) × 100<br>
+                    ε = (${currentProblem.workA} / ${currentProblem.heatA}) × 100 = ${currentProblem.efficiency1}%
+                `;
+            } else if (step === 2) {
+                correctValue = currentProblem.heatC;
+                correct = Math.abs(input - correctValue) < 0.5;
+                solution = `
+                    <strong>📝 풀이:</strong><br>
+                    열기관 C의 효율: 3ε = ${currentProblem.efficiency3}%<br>
+                    ${currentProblem.efficiency3} = (${currentProblem.workC} / x) × 100<br>
+                    x = ${currentProblem.workC} × 100 / ${currentProblem.efficiency3} = ${currentProblem.heatC}E
+                `;
+            } else if (step === 3) {
+                correctValue = currentProblem.workB;
+                correct = Math.abs(input - correctValue) < 0.5;
+                solution = `
+                    <strong>📝 풀이:</strong><br>
+                    열기관 B의 효율: 2ε = ${currentProblem.efficiency2}%<br>
+                    ${currentProblem.efficiency2} = (y / ${currentProblem.heatB}) × 100<br>
+                    y = ${currentProblem.heatB} × ${currentProblem.efficiency2} / 100 = ${currentProblem.workB}E
+                `;
+            }
             
-            const resultDiv = document.getElementById('result');
-            totalCount++;
-            
-            // 오차 범위 ±0.5% 허용
-            if (Math.abs(userAnswer - correctAnswer) < 0.5) {
+            if (correct) {
+                solvedSteps[step - 1] = true;
                 correctCount++;
-                resultDiv.className = 'result correct';
-                resultDiv.innerHTML = `
-                    🎉 정답입니다!<br>
-                    <div style="margin-top: 15px; font-size: 14px; text-align: left; line-height: 1.8;">
-                        <strong>📚 계산 과정:</strong><br>
-                        ① 열기관이 한 일(W) 구하기<br>
-                        &nbsp;&nbsp;&nbsp;W = 고열원 에너지 - 저열원 에너지<br>
-                        &nbsp;&nbsp;&nbsp;W = ${currentInput} kJ - ${currentOutput} kJ = ${work} kJ<br><br>
-                        ② 열효율 구하기<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = (열기관이 한 일 / 공급받은 에너지) × 100<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = (${work} kJ / ${currentInput} kJ) × 100<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = ${correctAnswer}%
-                    </div>
-                `;
+                
+                // 재료 추가
+                addIngredient();
+                
+                // 요리사가 휘젓기
+                setTimeout(() => {
+                    stirPot();
+                }, 600);
+                
+                feedback.className = 'feedback correct';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `<strong>✅ 정답입니다!</strong><br>${solution}`;
+                
+                status.textContent = '✅';
+                group.classList.add('correct');
+                group.classList.remove('active');
+                
+                document.getElementById('input' + step).disabled = true;
+                document.querySelector('#group' + step + ' button').disabled = true;
+                
+                if (step < 3) {
+                    document.getElementById('input' + (step + 1)).disabled = false;
+                    document.querySelector('#group' + (step + 1) + ' button').disabled = false;
+                    document.getElementById('group' + (step + 1)).classList.add('active');
+                }
+                
+                if (correctCount >= 3) {
+                    setTimeout(() => {
+                        completeCurry();
+                    }, 2000);
+                }
             } else {
-                resultDiv.className = 'result incorrect';
-                resultDiv.innerHTML = `
-                    ❌ 틀렸습니다. 정답은 ${correctAnswer}% 입니다.<br>
-                    <div style="margin-top: 15px; font-size: 14px; text-align: left; line-height: 1.8;">
-                        <strong>📚 계산 과정:</strong><br>
-                        ① 열기관이 한 일(W) 구하기<br>
-                        &nbsp;&nbsp;&nbsp;W = 고열원 에너지 - 저열원 에너지<br>
-                        &nbsp;&nbsp;&nbsp;W = ${currentInput} kJ - ${currentOutput} kJ = ${work} kJ<br><br>
-                        ② 열효율 구하기<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = (열기관이 한 일 / 공급받은 에너지) × 100<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = (${work} kJ / ${currentInput} kJ) × 100<br>
-                        &nbsp;&nbsp;&nbsp;열효율 = ${correctAnswer}%
-                    </div>
+                feedback.className = 'feedback wrong';
+                feedback.style.display = 'block';
+                feedback.innerHTML = `
+                    <strong>❌ 틀렸습니다!</strong><br>
+                    <strong>💡 힌트:</strong> 효율 = (하는 일 / 공급된 열) × 100
                 `;
+            }
+        }
+        
+        function addIngredient() {
+            const container = document.getElementById('ingredients');
+            const ingredient = document.createElement('div');
+            ingredient.className = 'ingredient';
+            ingredient.textContent = ingredientList[correctCount - 1];
+            container.appendChild(ingredient);
+            
+            document.getElementById('progress').textContent = `진행도: ${correctCount} / 3 재료`;
+            
+            const curry = document.getElementById('curry');
+            curry.style.height = (30 + correctCount * 25) + 'px';
+        }
+        
+        function completeCurry() {
+            const chef = document.getElementById('chef');
+            const completedDish = document.getElementById('completedDish');
+            
+            // 요리사 축하 애니메이션
+            chef.classList.add('celebrating');
+            
+            // 완성된 카레 표시
+            setTimeout(() => {
+                completedDish.classList.add('show');
+            }, 500);
+            
+            setTimeout(() => {
+                document.getElementById('problemArea').style.display = 'none';
+                document.getElementById('completion').classList.add('show');
+                chef.classList.remove('celebrating');
+            }, 2500);
+        }
+        
+        function newProblem() {
+            correctCount = 0;
+            solvedSteps = [false, false, false];
+            document.getElementById('ingredients').innerHTML = '';
+            document.getElementById('curry').style.height = '30px';
+            document.getElementById('progress').textContent = '진행도: 0 / 3 재료';
+            document.getElementById('completedDish').classList.remove('show');
+            
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('input' + i).value = '';
+                document.getElementById('input' + i).disabled = (i !== 1);
+                document.getElementById('feedback' + i).style.display = 'none';
+                document.getElementById('status' + i).textContent = '';
+                document.getElementById('group' + i).classList.remove('correct', 'active');
+                document.querySelector('#group' + i + ' button').disabled = (i !== 1);
             }
             
-            resultDiv.style.display = 'block';
-            updateStats();
+            document.getElementById('group1').classList.add('active');
+            document.getElementById('problemArea').style.display = 'block';
+            document.getElementById('completion').classList.remove('show');
+            generateProblem();
         }
         
-        function updateStats() {
-            document.getElementById('correct').textContent = correctCount;
-            document.getElementById('total').textContent = totalCount;
-            const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-            document.getElementById('accuracy').textContent = accuracy + '%';
-        }
-        
-        // 엔터키로 정답 확인
-        document.getElementById('userAnswer').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                checkAnswer();
-            }
-        });
+        generateProblem();
     </script>
 </body>
 </html>
